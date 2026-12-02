@@ -1,0 +1,51 @@
+-- =============================================================================
+-- 30_load.sql  data/mart の CSV を MART のテーブルに読み込む
+--   1. Git リポジトリのクローンから内部ステージへ COPY FILES でコピーする
+--      （COPY INTO はクローンを直接読む前提になっていないため、ステージを経由する）
+--   2. テーブルごとに COPY INTO で読み込む。1行でも形式が合わなければ止める
+--   同じファイルを2回読み込むことはない（COPY INTO の読み込み履歴で飛ばされる）。
+--   読み込み直すときは 20_tables.sql から実行する。
+-- =============================================================================
+
+COPY FILES
+  INTO @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FROM @LIQUOR_HANDSON.GIT.HANDSON_REPO/branches/main/data/mart/
+  PATTERN = '.*[.]csv[.]gz'
+  DETAILED_OUTPUT = FALSE;
+
+COPY INTO LIQUOR_HANDSON.MART.DIM_DATE
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FILES = ('dim_date.csv.gz')
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;
+
+COPY INTO LIQUOR_HANDSON.MART.DIM_STORE
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FILES = ('dim_store.csv.gz')
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;
+
+COPY INTO LIQUOR_HANDSON.MART.DIM_PRODUCT
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FILES = ('dim_product.csv.gz')
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;
+
+COPY INTO LIQUOR_HANDSON.MART.DIM_CATEGORY
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FILES = ('dim_category.csv.gz')
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;
+
+COPY INTO LIQUOR_HANDSON.MART.DIM_VENDOR
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/
+  FILES = ('dim_vendor.csv.gz')
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;
+
+-- FACT_SALES は月別の12ファイル
+COPY INTO LIQUOR_HANDSON.MART.FACT_SALES
+  FROM @LIQUOR_HANDSON.LOAD.DATA_STAGE/fact_sales/
+  PATTERN = '.*fact_sales_2025-[0-9]{2}[.]csv[.]gz'
+  FILE_FORMAT = (FORMAT_NAME = 'LIQUOR_HANDSON.LOAD.CSV_GZ')
+  ON_ERROR = ABORT_STATEMENT;

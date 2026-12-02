@@ -1,0 +1,50 @@
+-- =============================================================================
+-- 90_verify.sql  読み込んだデータが講師の環境と同じかを確かめる
+--   行数と HASH_AGG(*)（全列から計算するハッシュ）を、講師の環境の値と比べる。
+--   ハッシュが一致すれば、すべての行・すべての列の値（NULL を含む）が同じ。
+--   全行の RESULT が OK ならセットアップは完了。NG があれば README の「困ったとき」を見る。
+--   期待値: 2026-12-01 に講師の検証環境で取得
+-- =============================================================================
+
+WITH actual AS (
+  SELECT 'FACT_SALES' AS TABLE_NAME, COUNT(*) AS ROW_COUNT, HASH_AGG(*) AS ROW_HASH FROM LIQUOR_HANDSON.MART.FACT_SALES
+  UNION ALL SELECT 'DIM_DATE',             COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_DATE
+  UNION ALL SELECT 'DIM_STORE',            COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_STORE
+  UNION ALL SELECT 'DIM_PRODUCT',          COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_PRODUCT
+  UNION ALL SELECT 'DIM_CATEGORY',         COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_CATEGORY
+  UNION ALL SELECT 'DIM_VENDOR',           COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_VENDOR
+  UNION ALL SELECT 'DIM_THEME',            COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.DIM_THEME
+  UNION ALL SELECT 'BRIDGE_PRODUCT_THEME', COUNT(*), HASH_AGG(*) FROM LIQUOR_HANDSON.MART.BRIDGE_PRODUCT_THEME
+),
+expected (SEQ, TABLE_NAME, ROW_COUNT, ROW_HASH) AS (
+  SELECT * FROM VALUES
+    (1, 'FACT_SALES',           2490613, -5228612302099272470),
+    (2, 'DIM_DATE',                 365, -7331139004794760308),
+    (3, 'DIM_STORE',               2243, -5189986201763698629),
+    (4, 'DIM_PRODUCT',             5048,  -955752734370588842),
+    (5, 'DIM_CATEGORY',              44,  4457101359660812948),
+    (6, 'DIM_VENDOR',               232,  7896314451086300689),
+    (7, 'DIM_THEME',                  8,  -534987120986742601),
+    (8, 'BRIDGE_PRODUCT_THEME',    9099,  9031459268390968612)
+),
+table_checks AS (
+  SELECT e.SEQ,
+         e.TABLE_NAME || ' の行数と内容' AS CHECK_ITEM,
+         TO_VARCHAR(e.ROW_COUNT, '999,999,999') AS EXPECTED,
+         TO_VARCHAR(a.ROW_COUNT, '999,999,999') AS ACTUAL,
+         IFF(a.ROW_COUNT = e.ROW_COUNT AND a.ROW_HASH = e.ROW_HASH, 'OK',
+             IFF(a.ROW_COUNT = e.ROW_COUNT, 'NG（行数は同じだが値が違う）', 'NG')) AS RESULT
+  FROM expected e
+  LEFT JOIN actual a ON a.TABLE_NAME = e.TABLE_NAME
+),
+amount_check AS (
+  SELECT 9 AS SEQ,
+         'FACT_SALES の販売金額の合計（USD）' AS CHECK_ITEM,
+         '424,814,286.01' AS EXPECTED,
+         TO_VARCHAR(SUM(SALES_AMOUNT_USD), '999,999,999.00') AS ACTUAL,
+         IFF(SUM(SALES_AMOUNT_USD) = 424814286.01, 'OK', 'NG') AS RESULT
+  FROM LIQUOR_HANDSON.MART.FACT_SALES
+)
+SELECT CHECK_ITEM, TRIM(EXPECTED) AS EXPECTED, TRIM(ACTUAL) AS ACTUAL, RESULT
+FROM (SELECT * FROM table_checks UNION ALL SELECT * FROM amount_check)
+ORDER BY SEQ;
