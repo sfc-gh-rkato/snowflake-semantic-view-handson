@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<!-- sources: 行数・列定義=LIQUOR_HANDSON.INFORMATION_SCHEMA（2026-11-30 講師の検証環境）; 列の値の例・分布=LIQUOR_HANDSON.MART の集計（2026-12-01 検証環境）; その他の数値・エラー文=handson/README.md（検証環境での実行結果） -->
+<!-- sources: 行数・列定義=LIQUOR_HANDSON.INFORMATION_SCHEMA（2026-11-30 講師の検証環境）; 列の値の例・分布=LIQUOR_HANDSON.MART の集計（2026-12-01 検証環境）; その他の数値・エラー文=handson/README.md（検証環境での実行結果）; SV の各要素の解説=Snowflake ドキュメント（2026-12-03 確認）と検証環境の使い捨て DB での動作確認 -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="snowflake-source" content="cortex-agent-authored" />
 <title>セマンティックビュー ハンズオン全体解説</title>
 <script type="application/json" id="snowflake-report-metadata">
 {
-  "generated": "2026-12-01",
-  "intent": "セマンティックビュー ハンズオン（handson/README.md）の全体解説スライド。データ構造・リレーションを含む",
+  "generated": "2026-12-03",
+  "intent": "セマンティックビュー ハンズオン（handson/README.md）の全体解説スライド。SV の各要素の解説、データ構造・リレーションを含む",
   "dataSources": [
     {
       "type": "file",
@@ -42,6 +42,95 @@
     {
       "id": "components",
       "title": "SV の構成要素"
+    },
+    {
+      "id": "comp-list",
+      "title": "構成要素の一覧",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/01_sv_basic.sql"
+        },
+        {
+          "type": "file",
+          "path": "handson/sql/05_agent_cowork.sql"
+        }
+      ],
+      "producerNotes": "要素の役割と DDL の句は Snowflake ドキュメント（https://docs.snowflake.com/en/user-guide/views-semantic/overview 、https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view 、https://docs.snowflake.com/en/user-guide/views-semantic/filters ）で 2026-12-03 に確認した。シノニムの扱いは https://docs.snowflake.com/en/user-guide/views-semantic/best-practices-modeling に合わせている"
+    },
+    {
+      "id": "comp-dimension",
+      "title": "ディメンション",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/01_sv_basic.sql"
+        },
+        {
+          "type": "query",
+          "warehouse": "COMPUTE_WH",
+          "sql": "SELECT IFF(s.CHAIN_NAME_JA = '独立店', '独立店', 'チェーン店') AS store_type, SUM(f.SALES_AMOUNT_USD) AS total_sales, COUNT(DISTINCT f.STORE_NO) AS store_count FROM LIQUOR_HANDSON.MART.FACT_SALES f JOIN LIQUOR_HANDSON.MART.DIM_STORE s ON f.STORE_NO = s.STORE_NO GROUP BY 1 ORDER BY 1"
+        },
+        {
+          "type": "query",
+          "warehouse": "COMPUTE_WH",
+          "sql": "SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW('LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES') AS yaml"
+        }
+      ],
+      "producerNotes": "store_type は説明用の計算ディメンションで、ハンズオンの SV には含まない。2026-12-03 に検証環境の使い捨て DB に説明用 SV を作り、上の通常の SQL と同じ値になることを確認した（DB は削除済み）。日付の列が dimensions に入ることは上の YAML で確認した。time_dimensions が YAML だけの区分であることは https://docs.snowflake.com/en/user-guide/views-semantic/yaml-vs-ddl による"
+    },
+    {
+      "id": "comp-fact",
+      "title": "ファクト",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/01_sv_basic.sql"
+        }
+      ],
+      "producerNotes": "products.avg_price は説明用の事前集計ファクトで、ハンズオンの SV には含まない。事前集計ファクトとウィンドウ関数の可否は https://docs.snowflake.com/en/user-guide/views-semantic/semantic-view-yaml-spec 、FACTS と DIMENSIONS の同時指定がエラーになる点は https://docs.snowflake.com/en/release-notes/bcr-bundles/2026_07/bcr-2287 と検証環境のエラー 010935 で確認した"
+    },
+    {
+      "id": "comp-metric",
+      "title": "メトリクス",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/01_sv_basic.sql"
+        },
+        {
+          "type": "file",
+          "path": "handson/sql/02_semantic_sql_vs_sql.sql"
+        }
+      ],
+      "producerNotes": "68,038 店と 2,243 店は Step 2（例2）の結果。使えるディメンションの確認方法は https://docs.snowflake.com/en/sql-reference/sql/show-semantic-dimensions-for-metric による"
+    },
+    {
+      "id": "comp-derived",
+      "title": "派生メトリクス",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/01_sv_basic.sql"
+        },
+        {
+          "type": "file",
+          "path": "handson/sql/02_semantic_sql_vs_sql.sql"
+        }
+      ],
+      "producerNotes": "24.41 USD と 8.73 USD は Step 2（例1）の結果。派生メトリクスの参照ルールは https://docs.snowflake.com/en/user-guide/views-semantic/sql による。model_level_metrics は Step 5 の応答で確認した"
+    },
+    {
+      "id": "comp-fact-vs-metric",
+      "title": "ファクトとメトリクスの使い分け",
+      "dataSources": [
+        {
+          "type": "query",
+          "warehouse": "COMPUTE_WH",
+          "sql": "WITH p AS (SELECT ITEM_NO, DIV0NULL(SUM(SALES_AMOUNT_USD), SUM(SALES_BOTTLES)) AS avg_price FROM LIQUOR_HANDSON.MART.FACT_SALES GROUP BY ITEM_NO) SELECT COUNT(*) AS sku_total, COUNT_IF(avg_price >= 30) AS sku_30usd_plus, ROUND(AVG(avg_price), 2) AS simple_avg_of_items, (SELECT ROUND(SUM(SALES_AMOUNT_USD) / SUM(SALES_BOTTLES), 2) FROM LIQUOR_HANDSON.MART.FACT_SALES) AS overall_avg_price FROM p"
+        }
+      ],
+      "producerNotes": "1,949 SKU・5,048 SKU・50.18 USD・13.96 USD は上のクエリの結果（2026-12-03 検証環境）。スライドの SEMANTIC_VIEW() の2行は、説明用 SV（3-3 の products.avg_price を追加）で同じ値になることを確認した"
     },
     {
       "id": "data-scale",
@@ -643,6 +732,27 @@ td.ae{color:var(--ink2)}
   /* SQL reference label: which file / section this slide corresponds to */
   .sqlref { position:absolute; top:12px; right:24px; margin:0; font-size:13px; line-height:1.3; color:var(--muted); max-width:calc(100% - 48px); text-align:right; }
   .sqlref code { font-family:ui-monospace, Menlo, monospace; font-size:12.5px; color:var(--sf-mid); background:var(--soft); padding:1px 6px; border-radius:4px; }
+  /* SV component detail slides (3-1 to 3-6) */
+  table.t3 th, table.t3 td { text-align:left; vertical-align:middle; padding:6px 10px; }
+  table.t3 td { font-size:15px; }
+  table.t3 td.nm { font-weight:700; color:#11567F; white-space:nowrap; }
+  table.t3 td code { font-family:ui-monospace, Menlo, monospace; font-size:13px; color:#11567F; }
+  .el3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .el3 > div { background:#f6f9fb; border-top:3px solid var(--sf-blue); padding:10px 16px 12px; }
+  .el3 h3 { margin:0 0 4px; font-size:18px; color:#11567F; }
+  .el3 p { margin:0; font-size:15px; line-height:1.5; color:#5B5B5B; }
+  .el2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; }
+  .el2 > div { border:1px solid #d5dde5; border-radius:6px; padding:10px 16px 12px; }
+  .el2 > div.ex { border-color:#9fd9f1; background:#f3fafd; }
+  .el2 h3 { margin:0 0 6px; font-size:17px; color:#11567F; }
+  .el2 > div.warn h3 { color:#262626; }
+  .el2 p { margin:0 0 4px; font-size:15px; line-height:1.55; color:#5B5B5B; }
+  .el2 p.big { margin:6px 0; font-size:34px; font-weight:700; line-height:1.1; color:#11567F; }
+  .el2 p.big span { font-size:17px; font-weight:400; color:#5B5B5B; margin-left:6px; }
+  .sv-code { margin-top:14px; border:1px solid #c9d6e2; border-left:4px solid #11567F; background:#eef3f8; padding:8px 16px 10px; }
+  .sv-code .cap { margin:0 0 4px; font-size:15px; font-weight:700; color:#11567F; }
+  .sv-code pre { margin:0; font:13px/1.5 ui-monospace, Menlo, monospace; color:#262626; white-space:pre; overflow-x:auto; }
+  .sv-code .c { color:#6b7280; }
 </style>
 </head>
 <body>
@@ -671,7 +781,7 @@ td.ae{color:var(--ink2)}
 <section class="slide" id="agenda">
   <h2>1. アジェンダ</h2>
   <p class="lead">README の Step 0〜6 に沿って、データ構造から AI 活用までを順に解説します</p>
-  <div class="agenda"><div class="agc"><div class="ag"><span class="n">01</span><span class="t">ストーリーと全体像<span class="d">時間割と学ぶこと</span></span></div><div class="ag"><span class="n">02</span><span class="t">データ構造<span class="d">ER図・テーブル定義・注意点</span></span></div><div class="ag"><span class="n">03</span><span class="t">Step 1 基本の SV<span class="d">主キー・リレーション・メトリクス</span></span></div><div class="ag"><span class="n">04</span><span class="t">Step 2 Semantic SQL<span class="d">3通りの書き方を比較</span></span></div></div><div class="agc"><div class="ag"><span class="n">05</span><span class="t">Step 3 多対多<span class="d">商品 × 販促テーマ</span></span></div><div class="ag"><span class="n">06</span><span class="t">Step 4 マテリアライゼーション<span class="d">事前集計で高速化</span></span></div><div class="ag"><span class="n">07</span><span class="t">Step 5 Cortex Agent と CoWork<span class="d">AI が書く SQL と定義の伝え方</span></span></div><div class="ag"><span class="n">08</span><span class="t">Step 6 まとめ<span class="d">要素の効き方と本番化チェック</span></span></div></div></div>
+  <div class="agenda"><div class="agc"><div class="ag"><span class="n">01</span><span class="t">ストーリーと全体像<span class="d">時間割と SV の構成要素</span></span></div><div class="ag"><span class="n">02</span><span class="t">データ構造<span class="d">ER図・テーブル定義・注意点</span></span></div><div class="ag"><span class="n">03</span><span class="t">Step 1 基本の SV<span class="d">主キー・リレーション・メトリクス</span></span></div><div class="ag"><span class="n">04</span><span class="t">Step 2 Semantic SQL<span class="d">3通りの書き方を比較</span></span></div></div><div class="agc"><div class="ag"><span class="n">05</span><span class="t">Step 3 多対多<span class="d">商品 × 販促テーマ</span></span></div><div class="ag"><span class="n">06</span><span class="t">Step 4 マテリアライゼーション<span class="d">事前集計で高速化</span></span></div><div class="ag"><span class="n">07</span><span class="t">Step 5 Cortex Agent と CoWork<span class="d">AI が書く SQL と定義の伝え方</span></span></div><div class="ag"><span class="n">08</span><span class="t">Step 6 まとめ<span class="d">要素の効き方と本番化チェック</span></span></div></div></div>
   <span class="pg">3</span>
 </section>
 <section class="slide" id="overview">
@@ -686,174 +796,249 @@ td.ae{color:var(--ink2)}
   <div class="diagram"><svg viewBox="0 0 1270 390" role="img" aria-label="SV の構成要素と利用者" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="860" height="330" rx="12" fill="none" stroke="#29B5E8" stroke-width="2" stroke-dasharray="7 5"/><text x="22" y="32" font-size="14" font-weight="700" fill="#11567F">SV_LIQUOR_SALES（LIQUOR_HANDSON.SEMANTIC）</text><rect x="40" y="50" width="250" height="80" rx="10" fill="#E2F2FA"/><text x="165.0" y="86.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">論理テーブル＋主キー</text><text x="165.0" y="108.0" text-anchor="middle" font-size="14" fill="#262626">1行が何かを決める</text><rect x="330" y="50" width="250" height="80" rx="10" fill="#E2F2FA"/><text x="455.0" y="86.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">リレーションシップ</text><text x="455.0" y="108.0" text-anchor="middle" font-size="14" fill="#262626">FACT（多）→ DIM（1）</text><rect x="620" y="50" width="220" height="80" rx="10" fill="#E2F2FA"/><text x="730.0" y="86.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ディメンション</text><text x="730.0" y="108.0" text-anchor="middle" font-size="14" fill="#262626">集計の切り口</text><rect x="40" y="160" width="250" height="80" rx="10" fill="#E2F2FA"/><text x="165.0" y="196.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ファクト</text><text x="165.0" y="218.0" text-anchor="middle" font-size="14" fill="#262626">行レベルの値・PRIVATE</text><rect x="330" y="160" width="250" height="80" rx="10" fill="#E2F2FA"/><text x="455.0" y="196.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">メトリクス</text><text x="455.0" y="218.0" text-anchor="middle" font-size="14" fill="#262626">集計の定義</text><rect x="620" y="160" width="220" height="80" rx="10" fill="#E2F2FA"/><text x="730.0" y="196.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">派生メトリクス</text><text x="730.0" y="218.0" text-anchor="middle" font-size="14" fill="#262626">単価・比率</text><rect x="40" y="260" width="250" height="64" rx="10" fill="#E2F2FA"/><text x="165.0" y="298.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">フィルタ・シノニム</text><rect x="330" y="260" width="510" height="64" rx="10" fill="#E2F2FA"/><text x="585.0" y="298.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">カスタム指示（SQL 生成 / 質問分類）・VQR</text><line x1="290" y1="90" x2="316.0" y2="90.0" stroke="#29B5E8" stroke-width="3"/><polygon points="326,90 316.0,83.0 316.0,97.0" fill="#29B5E8"/><line x1="290" y1="200" x2="316.0" y2="200.0" stroke="#29B5E8" stroke-width="3"/><polygon points="326,200 316.0,193.0 316.0,207.0" fill="#29B5E8"/><line x1="580" y1="200" x2="606.0" y2="200.0" stroke="#29B5E8" stroke-width="3"/><polygon points="616,200 606.0,193.0 606.0,207.0" fill="#29B5E8"/><rect x="940" y="60" width="320" height="110" rx="10" fill="#E2F2FA"/><text x="1100.0" y="111.0" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Semantic SQL</text><text x="1100.0" y="133.0" text-anchor="middle" font-size="15" fill="#262626">人・BI（Step 2〜4）</text><rect x="940" y="210" width="320" height="110" rx="10" fill="#E2F2FA"/><text x="1100.0" y="261.0" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Cortex Agent / CoWork</text><text x="1100.0" y="283.0" text-anchor="middle" font-size="15" fill="#262626">AI（Step 5）</text><line x1="874" y1="115" x2="926.0" y2="115.0" stroke="#29B5E8" stroke-width="3"/><polygon points="936,115 926.0,108.0 926.0,122.0" fill="#29B5E8"/><line x1="874" y1="265" x2="926.0" y2="265.0" stroke="#29B5E8" stroke-width="3"/><polygon points="936,265 926.0,258.0 926.0,272.0" fill="#29B5E8"/><text x="635" y="372" text-anchor="middle" font-size="14" font-weight="400" fill="#5B5B5B">多対多（Step 3・Preview）とマテリアライゼーション（Step 4・GA）は、この SV に後から追加します</text></svg></div>
   <span class="pg">5</span>
 </section>
+<section class="slide" id="comp-list">
+  <h2>3-1. 構成要素の一覧</h2>
+  <p class="lead">データ構造・計算の定義・AI 向けの情報の3種類があり、それぞれ DDL の句に対応します</p>
+  <div style="overflow-x:auto;"><table class="t3"><colgroup><col style="width:9%"><col style="width:17%"><col style="width:30%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>種類</th><th>要素</th><th>役割</th><th>DDL の書き方</th><th>ハンズオンの例</th></tr></thead><tbody><tr><td class="ae" rowspan="2">データ構造</td><td class="nm">論理テーブル・主キー</td><td>物理テーブルに名前を付け、1行が何かを決める</td><td><code>TABLES (… PRIMARY KEY)</code></td><td>sales（1行 = 発注明細）</td></tr><tr><td class="nm">リレーションシップ</td><td>結合のキー。主キーから多対1の向きを判定する</td><td><code>RELATIONSHIPS</code></td><td><code>sales (STORE_NO) REFERENCES stores</code></td></tr><tr class="grp"><td class="ae" rowspan="5">計算の定義</td><td class="nm">ディメンション</td><td>集計をまとめる切り口（誰・何・どこ・いつ）</td><td><code>DIMENSIONS</code></td><td>業態、大分類、年度、発注日</td></tr><tr><td class="nm">ファクト</td><td>行レベルの数値。メトリクスの材料になる</td><td><code>FACTS</code></td><td>販売金額、仕入金額（PRIVATE）</td></tr><tr><td class="nm">メトリクス</td><td>複数の行を集計した指標</td><td><code>METRICS</code>（表名あり）</td><td>販売金額合計、配荷店舗数</td></tr><tr><td class="nm">派生メトリクス</td><td>メトリクス同士の計算。SV 全体に属する</td><td><code>METRICS</code>（表名なし）</td><td>平均単価、店舗あたり販売金額</td></tr><tr><td class="nm">フィルタ</td><td>よく使う条件に付けた名前（BOOLEAN）</td><td><code>LABELS = (FILTER)</code></td><td>返品を除く、日本ブランド</td></tr><tr class="grp"><td class="ae" rowspan="3">AI 向けの情報</td><td class="nm">説明・サンプル値・シノニム</td><td>列の意味、値の例、社内での言い換え</td><td><code>COMMENT</code> / <code>SAMPLE_VALUES</code> / <code>WITH SYNONYMS</code></td><td>年度の定義、業態の値の一覧</td></tr><tr><td class="nm">カスタム指示</td><td>SQL 生成と質問分類の方針</td><td><code>AI_SQL_GENERATION</code> など</td><td>USD・年度・3Q の扱い</td></tr><tr><td class="nm">VQR（検証済みクエリ）</td><td>質問と正解 SQL の組</td><td><code>AI_VERIFIED_QUERIES</code></td><td>メーカー別の配荷率（Step 5）</td></tr></tbody></table></div>
+  <p class="note">フィルタは自動では適用されず、WHERE で名前を指定したときに効く。シノニムは社内用語・略語に限って手で付ける（自動生成すると品質が下がることがある）。AI の精度に最も効くのは説明（COMMENT）</p>
+  <span class="pg">6</span>
+</section>
+<section class="slide" id="comp-dimension">
+  <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　DIMENSIONS</p>
+  <h2>3-2. ディメンション：集計をまとめる切り口</h2>
+  <p class="lead">集計結果を「どの単位でまとめるか」を決めます。列をそのまま使うほか、式で新しい切り口も作れます</p>
+  <div class="el3"><div><h3>役割</h3><p>結果をこの単位でグループ化する</p><p>誰・何・どこ・いつ（業態、大分類、発注日）</p></div><div><h3>列をそのまま使う</h3><p>物理列を指定するだけでよい</p><p>例：業態（STORE_FORMAT_JA）、年度</p></div><div><h3>式で作る（計算ディメンション）</h3><p>元の列にない切り口を作る</p><p>日付関数・CASE・ウィンドウ関数も使える</p></div></div>
+  <div class="el2"><div class="ex"><h3>具体例：「チェーン店 / 独立店」を作る</h3><p>DIM_STORE にはチェーン名しかありませんが、IFF で「チェーン店」と「独立店」に分けられます。検証環境ではチェーン店 1,348 店・277.7M USD、独立店 895 店・147.1M USD でした。</p><p>テーブルに列を足さなくても、聞かれ方に合わせて切り口を後から増やせます。</p></div><div class="warn"><h3>注意：日付の列も DIMENSIONS に書く</h3><p>YAML の定義には time_dimensions という区分がありますが、DDL にはありません。SQL で作った SV では、日付の列も dimensions として保存されます。</p><p>値の種類が少ない列には SAMPLE_VALUES を付けます。AI が条件の値を選ぶ手がかりになります（IS_ENUM を付けると、この中からだけ選びます）。</p></div></div>
+  <div class="sv-code"><p class="cap">書き方：DIMENSIONS 句に列か式を書く</p><pre>DIMENSIONS (
+  stores.store_format  AS STORE_FORMAT_JA,                 <span class="c">-- 列をそのまま使う</span>
+  dates.order_date     AS DATE_KEY,                        <span class="c">-- 日付の列もここに書く</span>
+  dates.fiscal_quarter AS FISCAL_QUARTER_JP
+    SAMPLE_VALUES ('1Q', '2Q', '3Q', '4Q') IS_ENUM,        <span class="c">-- 値が決まっている列</span>
+  stores.store_type    AS IFF(CHAIN_NAME_JA = '独立店', '独立店', 'チェーン店')  <span class="c">-- 式で作る（説明用。ハンズオンの SV にはない）</span>
+)</pre></div>
+  <span class="pg">7</span>
+</section>
+<section class="slide" id="comp-fact">
+  <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　FACTS</p>
+  <h2>3-3. ファクト：集計のもとになる行レベルの数値</h2>
+  <p class="lead">1行に1つの値を持つ数値です。そのままでは指標にならず、メトリクスの材料として使います</p>
+  <div class="el3"><div><h3>役割</h3><p>メトリクスの計算材料になる</p><p>この時点では集計しない</p></div><div><h3>行ごとの式</h3><p>1行の中で計算が終わる</p><p>例：仕入金額 = 仕入単価 × 本数</p></div><div><h3>事前集計ファクト</h3><p>明細を集計した値を、商品など粗い表の1行に持たせる</p><p>例：商品ごとの平均単価</p></div></div>
+  <div class="el2"><div class="ex"><h3>具体例：「仕入金額」と「商品ごとの平均単価」</h3><p>仕入金額は明細1行の中で計算できます。ハンズオンでは PRIVATE にして、粗利率の材料にだけ使います。</p><p>商品ごとの平均単価は、明細を商品ごとに集計した値です。商品1件に1つの値になるので、「平均単価 30 USD 以上の商品」のように商品単位の条件で絞れます。</p></div><div class="warn"><h3>注意：ファクトだけでは指標にならない</h3><p>「合計」「平均」として答えさせたい数値は、メトリクスに定義します。ディメンションはまとめる単位、ファクトはまとめられる数値です。</p><p>2026_07 バンドルの動作変更で、クエリに FACTS と DIMENSIONS を同時に指定するとエラーになりました。</p></div></div>
+  <div class="sv-code"><p class="cap">書き方：FACTS 句に列・行ごとの式・事前集計を書く</p><pre>FACTS (
+  sales.sales_amount        AS SALES_AMOUNT_USD,                <span class="c">-- 列をそのまま使う</span>
+  PRIVATE sales.cost_amount AS BOTTLE_COST_USD * SALES_BOTTLES, <span class="c">-- 行ごとの式（利用者には見せない）</span>
+  products.avg_price        AS DIV0NULL(SUM(sales.sales_amount), SUM(sales.sales_bottles))
+                                                                <span class="c">-- 事前集計（説明用。ハンズオンの SV にはない）</span>
+)</pre></div>
+  <span class="pg">8</span>
+</section>
+<section class="slide" id="comp-metric">
+  <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　METRICS</p>
+  <h2>3-4. メトリクス：集計の定義を1か所に固定する</h2>
+  <p class="lead">複数の行を集計した指標です。一度定義すれば、どの切り口で聞かれても同じ式で計算されます</p>
+  <div class="el3"><div><h3>列を集計</h3><p>列に集計関数を使う</p><p>例：配荷店舗数 = COUNT(DISTINCT STORE_NO)</p></div><div><h3>ファクトを集計</h3><p>定義したファクトを集計する</p><p>例：販売金額合計 = SUM(sales_amount)</p></div><div><h3>論理テーブルに属する</h3><p>名前の前の表（sales.）の行を集計する</p><p>リレーションでつながった表の切り口で切れる</p></div></div>
+  <div class="el2"><div class="ex"><h3>具体例：配荷店舗数（store_count）</h3><p>業態別・大分類別と聞かれ方が変わっても、COUNT(DISTINCT) で数えます。</p><p>足し算できない指標なので、メーカー別の配荷店舗数を足すと 68,038 店になります。正しくは 2,243 店です（Step 2 で確認）。</p></div><div class="warn"><h3>注意：使える切り口はリレーションで決まる</h3><p>メトリクスごとに使えるディメンションは、SHOW SEMANTIC DIMENSIONS FOR METRIC で確かめられます。</p><p>多対多の切り口（Step 3 の販促テーマ）は明細ごとに重複を除きますが、テーマ別の合計は全体の合計と一致しません。</p></div></div>
+  <div class="sv-code"><p class="cap">書き方：METRICS 句に集計を書く（sql/01_sv_basic.sql から抜粋。COMMENT は省略）</p><pre>METRICS (
+  sales.total_sales AS SUM(sales.sales_amount)          <span class="c">-- ファクトを集計</span>
+    WITH SYNONYMS = ('販売金額', '売上金額'),
+  sales.store_count AS COUNT(DISTINCT sales.STORE_NO)   <span class="c">-- 列を集計</span>
+    WITH SYNONYMS = ('配荷店舗数', '取扱店舗数')
+)</pre></div>
+  <span class="pg">9</span>
+</section>
+<section class="slide" id="comp-derived">
+  <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　METRICS（派生メトリクス）</p>
+  <h2>3-5. 派生メトリクス：メトリクス同士を組み合わせる</h2>
+  <p class="lead">表名を付けずに定義したメトリクスは SV 全体に属し、別の表のメトリクスとも組み合わせられます</p>
+  <div class="el3"><div><h3>通常のメトリクス</h3><p>特定の論理テーブルに属する</p><p>その表の行を集計する</p></div><div><h3>派生メトリクス</h3><p>メトリクス同士を計算する</p><p>SV 全体に属する</p></div><div><h3>できること</h3><p>比率・差・合計を定義できる</p><p>別の表のメトリクスも組み合わせられる</p></div></div>
+  <div class="el2"><div class="ex"><h3>具体例：平均単価と店舗あたり販売金額</h3><p>avg_bottle_price = 販売金額 ÷ 本数、sales_per_store = 販売金額 ÷ 配荷店舗数 と定義しています。</p><p>割り算を毎回組み立てると、分母や分子がずれます。リキュールの平均単価は、単価の列を AVG すると 24.41 USD、販売金額 ÷ 本数では 8.73 USD です（Step 2 で確認）。</p></div><div class="warn"><h3>注意：参照できる範囲が限られる</h3><p>派生メトリクスを式に使えるのは、別の派生メトリクスだけです。通常のメトリクス・ファクト・ディメンションからは参照できません。</p><p>エージェントには model_level_metrics として渡ります（Step 5 で確認）。</p></div></div>
+  <div class="sv-code"><p class="cap">書き方：METRICS 句に表名を付けずに書く（sql/01_sv_basic.sql から抜粋。COMMENT は省略）</p><pre>METRICS (
+  sales.total_sales   AS SUM(sales.sales_amount),                       <span class="c">-- 通常のメトリクス</span>
+  sales.total_bottles AS SUM(sales.sales_bottles),
+  avg_bottle_price    AS DIV0NULL(sales.total_sales, sales.total_bottles), <span class="c">-- 派生メトリクス（表名なし）</span>
+  sales_per_store     AS DIV0NULL(sales.total_sales, sales.store_count)
+)</pre></div>
+  <span class="pg">10</span>
+</section>
+<section class="slide" id="comp-fact-vs-metric">
+  <h2>3-6. ファクトとメトリクスの使い分け</h2>
+  <p class="lead">商品1件ずつの値で絞るならファクト、全体で1つの値を答えるならメトリクスに定義します</p>
+  <div class="el2"><div class="ex"><h3>質問「平均単価が 30 USD 以上の商品はいくつ？」</h3><p>商品ごとの平均単価で絞ってから、商品を数えます。商品1件に1つの値が必要なので、事前集計ファクト（products.avg_price）を使います。</p><p class="big">1,949<span>SKU（全 5,048 SKU のうち）</span></p></div><div class="ex"><h3>質問「全体の平均単価はいくら？」</h3><p>全体で1つの値なので、派生メトリクス（avg_bottle_price = 販売金額 ÷ 本数）を使います。</p><p class="big">13.96<span>USD</span></p><p>商品ごとの平均単価を単純に平均すると 50.18 USD になり、高額な商品に引っ張られます。</p></div></div>
+  <div class="sv-code"><p class="cap">書き方：ファクトは WHERE の絞り込みに、メトリクスは METRICS の集計に使う</p><pre><span class="c">-- 商品ごとの値で絞る（事前集計ファクトを WHERE に使う）</span>
+SELECT * FROM SEMANTIC_VIEW(sv METRICS sales.sku_count WHERE products.avg_price &gt;= 30);
+<span class="c">-- 全体で1つの値を求める（派生メトリクス）</span>
+SELECT * FROM SEMANTIC_VIEW(sv METRICS avg_bottle_price);</pre></div>
+  <p class="note">比率や単価は「分子の合計 ÷ 分母の合計」で計算する。行ごとの値を平均すると、本数の多い商品も少ない商品も同じ重みになる。数値は検証環境で、3-3 の products.avg_price を加えた説明用の SV（sv）で確認</p>
+  <span class="pg">11</span>
+</section>
 <section class="slide" id="data-scale">
   <h2>4. データの規模</h2>
   <p class="lead">アイオワ州の酒類発注データ（2025年1〜12月）を、FACT 1つ・DIM 6つ・ブリッジ1つの MART に整えています</p>
   <div class="bn"><div><div class="num">2.49M</div><h3>発注明細</h3><p>FACT_SALES 2,490,613 行</p></div><div><div class="num">$424.8M</div><h3>販売金額</h3><p>424,814,286.01 USD（返品控除後）</p></div><div><div class="num">2,243</div><h3>店舗</h3><p>発注のあった小売店舗</p></div><div><div class="num">5,048</div><h3>SKU</h3><p>発注のあった商品</p></div></div>
-  <span class="pg">6</span>
+  <span class="pg">12</span>
 </section>
 <section class="slide" id="er">
   <h2>5. データのリレーション（ER図）</h2>
   <p class="lead">FACT_SALES を中心に5つの DIM が多対1でつながり、販促テーマだけがブリッジ経由の多対多になります</p>
   <div class="diagram"><svg viewBox="0 0 1270 465" role="img" aria-label="LIQUOR_HANDSON.MART の ER 図" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="905" height="420" rx="12" fill="none" stroke="#29B5E8" stroke-width="2" stroke-dasharray="7 5"/><text x="22" y="32" font-size="14" font-weight="700" fill="#11567F">スタースキーマ（Step 1）</text><rect x="935" y="10" width="325" height="420" rx="12" fill="none" stroke="#29B5E8" stroke-width="2" stroke-dasharray="7 5"/><text x="947" y="32" font-size="14" font-weight="700" fill="#11567F">多対多（Step 3）</text><rect x="30" y="60" width="260" height="80" rx="10" fill="#E2F2FA"/><text x="160.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_DATE</text><text x="160.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">日付・年度・四半期（365行）</text><rect x="30" y="190" width="260" height="80" rx="10" fill="#E2F2FA"/><text x="160.0" y="226.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_STORE</text><text x="160.0" y="248.0" text-anchor="middle" font-size="14" fill="#262626">店舗・チェーン・業態（2,243行）</text><rect x="30" y="320" width="260" height="80" rx="10" fill="#E2F2FA"/><text x="160.0" y="356.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_CATEGORY</text><text x="160.0" y="378.0" text-anchor="middle" font-size="14" fill="#262626">大分類・カテゴリ（44行）</text><rect x="360" y="190" width="230" height="80" rx="10" fill="#E2F2FA"/><text x="475.0" y="226.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">FACT_SALES</text><text x="475.0" y="248.0" text-anchor="middle" font-size="14" fill="#262626">発注明細（2,490,613行）</text><rect x="655" y="60" width="245" height="80" rx="10" fill="#E2F2FA"/><text x="777.5" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_PRODUCT</text><text x="777.5" y="118.0" text-anchor="middle" font-size="14" fill="#262626">商品・容量帯（5,048行）</text><rect x="655" y="320" width="245" height="80" rx="10" fill="#E2F2FA"/><text x="777.5" y="356.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_VENDOR</text><text x="777.5" y="378.0" text-anchor="middle" font-size="14" fill="#262626">メーカー・供給元（232行）</text><rect x="960" y="190" width="280" height="80" rx="10" fill="#E2F2FA"/><text x="1100.0" y="226.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">BRIDGE_PRODUCT_THEME</text><text x="1100.0" y="248.0" text-anchor="middle" font-size="14" fill="#262626">商品×テーマ（9,099行）</text><rect x="990" y="320" width="220" height="80" rx="10" fill="#E2F2FA"/><text x="1100.0" y="356.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">DIM_THEME</text><text x="1100.0" y="378.0" text-anchor="middle" font-size="14" fill="#262626">販促テーマ（8行）</text><line x1="380" y1="190" x2="239.5" y2="143.2" stroke="#8C9BA5" stroke-width="2"/><polygon points="230,140 237.3,149.8 241.7,136.5" fill="#8C9BA5"/><text x="345" y="158" text-anchor="start" font-size="13" font-weight="400" fill="#5B5B5B">ORDER_DATE</text><line x1="360" y1="230" x2="300.0" y2="230.0" stroke="#8C9BA5" stroke-width="2"/><polygon points="290,230 300.0,237.0 300.0,223.0" fill="#8C9BA5"/><text x="325" y="220" text-anchor="middle" font-size="13" font-weight="400" fill="#5B5B5B">STORE_NO</text><line x1="380" y1="270" x2="239.5" y2="316.8" stroke="#8C9BA5" stroke-width="2"/><polygon points="230,320 241.7,323.5 237.3,310.2" fill="#8C9BA5"/><text x="345" y="312" text-anchor="start" font-size="13" font-weight="400" fill="#5B5B5B">CATEGORY_CODE</text><line x1="570" y1="190" x2="710.5" y2="143.2" stroke="#8C9BA5" stroke-width="2"/><polygon points="720,140 708.3,136.5 712.7,149.8" fill="#8C9BA5"/><text x="600" y="158" text-anchor="end" font-size="13" font-weight="400" fill="#5B5B5B">ITEM_NO</text><line x1="570" y1="270" x2="710.5" y2="316.8" stroke="#8C9BA5" stroke-width="2"/><polygon points="720,320 712.7,310.2 708.3,323.5" fill="#8C9BA5"/><text x="600" y="312" text-anchor="end" font-size="13" font-weight="400" fill="#5B5B5B">VENDOR_NO</text><line x1="590" y1="230" x2="950.0" y2="230.0" stroke="#8C9BA5" stroke-width="2"/><polygon points="960,230 950.0,223.0 950.0,237.0" fill="#8C9BA5"/><text x="775" y="222" text-anchor="middle" font-size="13" font-weight="400" fill="#5B5B5B">ITEM_NO（主キーでない列 → 多対多）</text><line x1="1100" y1="270" x2="1100.0" y2="310.0" stroke="#8C9BA5" stroke-width="2"/><polygon points="1100,320 1107.0,310.0 1093.0,310.0" fill="#8C9BA5"/><text x="1110" y="300" text-anchor="start" font-size="13" font-weight="400" fill="#5B5B5B">THEME_CODE</text><text x="635" y="452" text-anchor="middle" font-size="14" font-weight="400" fill="#5B5B5B">矢印は「多 → 1」の参照方向（SV の RELATIONSHIPS と同じ向き）。カテゴリ・メーカーは取引時点の値を FACT 側に持つ</text></svg></div>
-  <span class="pg">7</span>
+  <span class="pg">13</span>
 </section>
 <section class="slide" id="def-fact">
   <h2>6. テーブル定義①　FACT_SALES</h2>
   <p class="lead">1行 = 請求書の1明細。小売店が州から仕入れた記録で、消費者の購買データではありません</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">FACT</span><b>FACT_SALES</b> 酒類販売ファクト（2,490,613 行・主キー SALES_LINE_ID）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>SALES_LINE_ID</code></td><td>NUMBER</td><td>明細ID。<b>SV の主キー</b></td><td class="v">1〜2,490,613 の連番</td></tr><tr><td><code>INVOICE_ID</code></td><td>TEXT</td><td>請求書ID（1請求書に複数明細）</td><td class="v">INV-78191800001。返品は RINV- で始まる。1,670,699 件（1請求書あたり平均 1.49 明細）</td></tr><tr><td><code>ORDER_DATE</code></td><td>DATE</td><td>発注日 → DIM_DATE.DATE_KEY</td><td class="v">2025-01-01〜2025-12-31（発注のある日は 311 日）</td></tr><tr><td><code>STORE_NO</code></td><td>TEXT</td><td>店舗番号 → DIM_STORE</td><td class="v">010003（先頭ゼロあり）、2663 など 2,243 店</td></tr><tr><td><code>ITEM_NO</code></td><td>TEXT</td><td>商品番号 → DIM_PRODUCT・BRIDGE</td><td class="v">15982、38178 など 5,048 SKU</td></tr><tr><td><code>CATEGORY_CODE</code></td><td>TEXT</td><td><b>取引時点</b>のカテゴリ → DIM_CATEGORY</td><td class="v">1011100 など 44 種（7桁）</td></tr><tr><td><code>VENDOR_NO</code></td><td>TEXT</td><td><b>取引時点</b>のメーカー → DIM_VENDOR</td><td class="v">260、065 など 232 社（3桁。先頭ゼロあり）</td></tr><tr><td><code>BOTTLE_COST_USD</code></td><td>NUMBER</td><td>州の仕入単価（USD/本）</td><td class="v">中央値 10.00（0.00〜3,750.00）。<b>2025-06-30 までは NULL</b>（1,213,529 行・48.7%）</td></tr><tr><td><code>BOTTLE_RETAIL_USD</code></td><td>NUMBER</td><td>州の販売単価（USD/本）</td><td class="v">中央値 15.00（1.00〜5,625.00）。NULL の行は仕入単価と同じ</td></tr><tr><td><code>SALES_BOTTLES</code></td><td>NUMBER</td><td>販売本数。マイナスは返品</td><td class="v">中央値 6（−528〜13,200）</td></tr><tr><td><code>SALES_AMOUNT_USD</code></td><td>NUMBER</td><td>販売金額（USD）</td><td class="v">中央値 90.00（−2,213.28〜260,832.00）</td></tr><tr><td><code>SALES_VOLUME_L</code></td><td>NUMBER</td><td>販売容量（リットル）</td><td class="v">中央値 4.5（−189〜13,200）</td></tr><tr><td><code>IS_RETURN</code></td><td>BOOLEAN</td><td>返品なら TRUE</td><td class="v">TRUE は 2,400 行（−350,356.89 USD）</td></tr></tbody></table></div></div><p class="note">1行の例: 1214216 / INV-84082400002 / 2025-07-01 / 店舗 2663 / 商品 15982（季 サントリー）/ 1011100 / 065 / 仕入 20.99 / 販売 31.49 / 12本 / 377.88 USD（= 31.49 × 12）/ 9.0 L / FALSE</p>
-  <span class="pg">8</span>
+  <span class="pg">14</span>
 </section>
 <section class="slide" id="def-date">
   <h2>7. テーブル定義②　DIM_DATE</h2>
   <p class="lead">2025年の365日分のカレンダーです。日本式の年度（4月始まり）と米国の祝日を持ちます</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">DIM</span><b>DIM_DATE</b> 日付カレンダー（365 行・主キー DATE_KEY）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>DATE_KEY</code></td><td>DATE</td><td>日付（ORDER_DATE と結合）</td><td class="v">2025-01-01〜2025-12-31</td></tr><tr><td><code>YEAR</code></td><td>NUMBER</td><td>暦年</td><td class="v">2025 のみ</td></tr><tr><td><code>QUARTER</code></td><td>NUMBER</td><td>暦の四半期</td><td class="v">1〜4（1 = 1〜3月）</td></tr><tr><td><code>MONTH / MONTH_NAME_JA</code></td><td>NUMBER / TEXT</td><td>月 / 月名</td><td class="v">1〜12 / 1月〜12月</td></tr><tr><td><code>YEAR_MONTH</code></td><td>TEXT</td><td>年月</td><td class="v">2025-01〜2025-12</td></tr><tr><td><code>WEEK_OF_YEAR</code></td><td>NUMBER</td><td>ISO 週番号</td><td class="v">1〜52</td></tr><tr><td><code>WEEK_START_DATE</code></td><td>DATE</td><td>週の開始日（月曜）</td><td class="v">2025-01-01 の週は 2024-12-30</td></tr><tr><td><code>DAY_OF_WEEK_NO / _JA</code></td><td>NUMBER / TEXT</td><td>曜日番号 / 曜日</td><td class="v">1=月〜7=日 / 月〜日。発注は土曜ほぼゼロ、日曜は金額の約1.5%</td></tr><tr><td><code>IS_WEEKEND</code></td><td>BOOLEAN</td><td>土日なら TRUE</td><td class="v">TRUE は 104 日</td></tr><tr><td><code>FISCAL_YEAR_JP</code></td><td>NUMBER</td><td>日本の年度（4月始まり）</td><td class="v">2024（1〜3月）/ 2025（4〜12月）</td></tr><tr><td><code>FISCAL_HALF_JP</code></td><td>TEXT</td><td>年度の上期・下期</td><td class="v">上期（4〜9月）/ 下期（10〜3月）</td></tr><tr><td><code>FISCAL_QUARTER_JP</code></td><td>TEXT</td><td>年度の四半期</td><td class="v">1Q / 2Q / 3Q（10〜12月 = 年末商戦）/ 4Q。03-31 は 4Q、04-01 は 1Q</td></tr><tr><td><code>US_HOLIDAY_NAME</code></td><td>TEXT</td><td>米国の連邦祝日名</td><td class="v">元日（New Year's Day）、クリスマス（Christmas Day）など 11 日。祝日以外は NULL</td></tr><tr><td><code>IS_US_HOLIDAY</code></td><td>BOOLEAN</td><td>米国の連邦祝日なら TRUE</td><td class="v">TRUE は 11 日</td></tr></tbody></table></div></div><p class="note">1行の例: 2025-04-01 / 2025 / 暦の四半期 2 / 4月 / 2025-04 / 第14週（2025-03-31 開始）/ 火 / 2025年度 / 上期 / 1Q / 祝日なし</p>
-  <span class="pg">9</span>
+  <span class="pg">15</span>
 </section>
 <section class="slide" id="def-store">
   <h2>8. テーブル定義③　DIM_STORE</h2>
   <p class="lead">発注した小売店舗です。業態は、日本の業態区分に近づけた分類です</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">DIM</span><b>DIM_STORE</b> 店舗（2,243 行・主キー STORE_NO）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>STORE_NO</code></td><td>TEXT</td><td>店舗番号</td><td class="v">010041、2663 など（先頭ゼロあり）</td></tr><tr><td><code>STORE_NAME</code></td><td>TEXT</td><td>店舗名（英語・最新）</td><td class="v">HY-VEE (1516) / PELLA</td></tr><tr><td><code>CHAIN_NAME</code></td><td>TEXT</td><td>チェーン名（英語）</td><td class="v">Hy-Vee、Casey's、Independent など 29 種</td></tr><tr><td><code>CHAIN_NAME_JA</code></td><td>TEXT</td><td>チェーン名（日本語）</td><td class="v">独立店 895、ケイシーズ 551、ハイヴィー 192、フェアウェイ 120 など 28 種</td></tr><tr><td><code>STORE_FORMAT_JA</code></td><td>TEXT</td><td>業態（7区分）</td><td class="v">コンビニ・ガソリンスタンド 1,099 / スーパー 376 / 酒類専門店 335 / その他 236 / ドラッグストア 95 / GMS・ディスカウント 89 / 会員制倉庫 13</td></tr><tr><td><code>ADDRESS</code></td><td>TEXT</td><td>住所</td><td class="v">118 SOUTHEAST 9TH STREET</td></tr><tr><td><code>CITY</code></td><td>TEXT</td><td>市（英語）</td><td class="v">DES MOINES 94、CEDAR RAPIDS 94 など 473 市</td></tr><tr><td><code>ZIP_CODE</code></td><td>TEXT</td><td>郵便番号</td><td class="v">50219 など 508 種</td></tr><tr><td><code>COUNTY_FIPS / COUNTY_NAME</code></td><td>TEXT</td><td>郡の FIPS コード / 郡名</td><td class="v">19153 POLK 310 店、19113 LINN 146 店など 99 郡</td></tr></tbody></table></div></div><p class="note">1行の例: 010041 / HY-VEE (1516) / PELLA / Hy-Vee / ハイヴィー / スーパー / 118 SOUTHEAST 9TH STREET / PELLA / 50219 / 19125 / MARION<br>英語の Independent（659 店）と Independent / Other（236 店）は、日本語ではどちらも「独立店」です。市・郡・住所・郵便番号は 1 店だけ NULL です。</p>
-  <span class="pg">10</span>
+  <span class="pg">16</span>
 </section>
 <section class="slide" id="def-product">
   <h2>9. テーブル定義④　DIM_PRODUCT</h2>
   <p class="lead">発注のあった商品（SKU）です。ケース入数と容量は最新の値です</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">DIM</span><b>DIM_PRODUCT</b> 商品（5,048 行・主キー ITEM_NO）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>ITEM_NO</code></td><td>TEXT</td><td>商品番号</td><td class="v">15982、38178 など</td></tr><tr><td><code>ITEM_NAME_EN</code></td><td>TEXT</td><td>商品名（英語）</td><td class="v">TOKI SUNTORY JAPANESE WHISKY</td></tr><tr><td><code>ITEM_NAME_JA</code></td><td>TEXT</td><td>商品名（日本語）</td><td class="v">季 サントリー ジャパニーズ ウイスキー</td></tr><tr><td><code>PACK</code></td><td>NUMBER</td><td>ケース入数（最新）</td><td class="v">6 が 2,649 件、12 が 1,739 件（1〜48）</td></tr><tr><td><code>BOTTLE_VOLUME_ML</code></td><td>NUMBER</td><td>ボトル容量 ml（最新）</td><td class="v">750 が 3,210 件、1750 が 439 件、50 が 381 件（20〜5,250）</td></tr><tr><td><code>VOLUME_BAND_JA</code></td><td>TEXT</td><td>容量帯（5区分）</td><td class="v">100ml以下 436 / 101〜375ml 399 / 376〜750ml 3,392 / 751〜1000ml 370 / 1001ml以上 451</td></tr><tr><td><code>VOLUME_BAND_SORT</code></td><td>NUMBER</td><td>容量帯の並び順</td><td class="v">1〜5（100ml以下 = 1）</td></tr><tr><td><code>IS_JAPANESE_BRAND</code></td><td>BOOLEAN</td><td>日本ブランドなら TRUE</td><td class="v">TRUE 32 / FALSE 5,016。NULL は 0 件（SV では COALESCE で FALSE にそろえている）</td></tr></tbody></table></div></div><p class="note">1行の例: 15982 / TOKI SUNTORY JAPANESE WHISKY / 季 サントリー ジャパニーズ ウイスキー / 6本入 / 750ml / 376〜750ml / 3 / TRUE<br>販売金額の1位は 38178 ティトーズ ハンドメイド ウォッカ（1,750ml）。日本ブランドの1位は 15982 季 サントリー、2位は 28778 六 ジン です。</p>
-  <span class="pg">11</span>
+  <span class="pg">17</span>
 </section>
 <section class="slide" id="def-category">
   <h2>10. テーブル定義⑤　DIM_CATEGORY</h2>
   <p class="lead">酒類のカテゴリです。大分類はカテゴリコードの先頭3桁です</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">DIM</span><b>DIM_CATEGORY</b> カテゴリ（44 行・主キー CATEGORY_CODE）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>CATEGORY_CODE</code></td><td>TEXT</td><td>カテゴリコード（7桁）</td><td class="v">1011100、1012100、1071000 など</td></tr><tr><td><code>CATEGORY_NAME_EN</code></td><td>TEXT</td><td>カテゴリ名（英語）</td><td class="v">BLENDED WHISKIES、CANADIAN WHISKIES</td></tr><tr><td><code>CATEGORY_NAME_JA</code></td><td>TEXT</td><td>カテゴリ名（日本語）</td><td class="v">ブレンデッドウイスキー、カナディアンウイスキー</td></tr><tr><td><code>MAJOR_CATEGORY_CODE</code></td><td>TEXT</td><td>大分類コード（先頭3桁）</td><td class="v">101（ウイスキー）、108（リキュール）など 11 種</td></tr><tr><td><code>MAJOR_CATEGORY_JA</code></td><td>TEXT</td><td>大分類名</td><td class="v">大分類ごとのカテゴリ数: ウイスキー 11 / リキュール 8 / ラム 5 / ウォッカ・ジン・その他スピリッツ 各4 / テキーラ・メスカル 3 / ブランデー 2 / カクテル・RTD・特別パッケージ・特別注文品 各1</td></tr><tr><td><code>ORIGIN_TYPE_JA</code></td><td>TEXT</td><td>米国産 / 輸入 / 区分なし</td><td class="v">米国産 22 / 輸入 19 / 区分なし 3（コードの4桁目からの推定）</td></tr></tbody></table></div></div><p class="note">1行の例: 1011100 / BLENDED WHISKIES / ブレンデッドウイスキー / 101 / ウイスキー / 米国産<br>ウイスキーのカテゴリの例: ストレートバーボン、テネシーウイスキー、カナディアンウイスキー、スコッチウイスキー、シングルモルトスコッチ、アイリッシュウイスキー</p>
-  <span class="pg">12</span>
+  <span class="pg">18</span>
 </section>
 <section class="slide" id="def-vendor">
   <h2>11. テーブル定義⑥　DIM_VENDOR</h2>
   <p class="lead">州に商品を卸すメーカー・供給元です。輸入代理店も含みます</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">DIM</span><b>DIM_VENDOR</b> メーカー・供給元（232 行・主キー VENDOR_NO）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>VENDOR_NO</code></td><td>TEXT</td><td>メーカー・供給元番号</td><td class="v">260、421、065 など（3桁。先頭ゼロあり）</td></tr><tr><td><code>VENDOR_NAME_EN</code></td><td>TEXT</td><td>メーカー・供給元名（英語）</td><td class="v">DIAGEO AMERICAS</td></tr><tr><td><code>VENDOR_NAME_JA</code></td><td>TEXT</td><td>メーカー・供給元名（日本語）</td><td class="v">ディアジオ・アメリカズ</td></tr></tbody></table></div></div><div class="dt dense"><p class="dt-h"><b>販売金額の上位5社</b>（FACT_SALES と結合して集計）</p><div style="overflow-x:auto;"><table><thead><tr><th>順位</th><th>VENDOR_NO</th><th>VENDOR_NAME_EN</th><th>VENDOR_NAME_JA</th><th>販売金額（USD）</th></tr></thead><tbody><tr><td>1</td><td>260</td><td>DIAGEO AMERICAS</td><td>ディアジオ・アメリカズ</td><td>86,283,030</td></tr><tr><td>2</td><td>421</td><td>SAZERAC COMPANY INC</td><td>サゼラック</td><td>75,158,325</td></tr><tr><td>3</td><td>065</td><td>JIM BEAM BRANDS</td><td>ジムビーム・ブランズ</td><td>28,170,356</td></tr><tr><td>4</td><td>259</td><td>HEAVEN HILL BRANDS</td><td>ヘブンヒル・ブランズ</td><td>26,170,131</td></tr><tr><td>5</td><td>370</td><td>PERNOD RICARD USA</td><td>ペルノ・リカール USA</td><td>25,086,288</td></tr></tbody></table></div></div><p class="note">FACT_SALES の VENDOR_NO は取引時点の値です。SV ではこのテーブルにシノニム（メーカー、サプライヤー）を付けています。</p>
-  <span class="pg">13</span>
+  <span class="pg">19</span>
 </section>
 <section class="slide" id="def-theme">
   <h2>12. テーブル定義⑦　DIM_THEME</h2>
   <p class="lead">販促テーマのマスタです。セットアップで sql/00_prep_theme_bridge.sql がルールに基づいて作ります</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">M:N</span><b>DIM_THEME</b> 販促テーマ（8 行・主キー THEME_CODE）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>THEME_CODE</code></td><td>TEXT</td><td>販促テーマコード</td><td class="v">SCENE_HIGHBALL、PROMO_GIFT など</td></tr><tr><td><code>THEME_NAME_JA</code></td><td>TEXT</td><td>テーマ名</td><td class="v">ソーダ割り・ハイボール、年末ギフト</td></tr><tr><td><code>THEME_GROUP_JA</code></td><td>TEXT</td><td>テーマグループ</td><td class="v">飲用シーン 4 / 売場企画 4</td></tr><tr><td><code>THEME_SORT</code></td><td>NUMBER</td><td>表示順</td><td class="v">110〜140（飲用シーン）、210〜240（売場企画）</td></tr><tr><td><code>THEME_RULE_JA</code></td><td>TEXT</td><td>付与ルールの説明</td><td class="v">下の表を参照</td></tr></tbody></table></div></div><div class="dt dense"><p class="dt-h"><b>全8行</b>（SKU 数は BRIDGE_PRODUCT_THEME の件数）</p><div style="overflow-x:auto;"><table><thead><tr><th>THEME_CODE</th><th>THEME_NAME_JA</th><th>THEME_GROUP_JA</th><th>THEME_RULE_JA</th><th>SKU 数</th></tr></thead><tbody><tr><td><code>SCENE_HIGHBALL</code></td><td>ソーダ割り・ハイボール</td><td>飲用シーン</td><td class="v">大分類がウイスキー・ジン</td><td>1,699</td></tr><tr><td><code>SCENE_COCKTAIL</code></td><td>カクテルベース</td><td>飲用シーン</td><td class="v">大分類がウォッカ・ジン・ラム・テキーラ・リキュール</td><td>2,359</td></tr><tr><td><code>SCENE_STRAIGHT</code></td><td>ストレート・ロック</td><td>飲用シーン</td><td class="v">大分類がウイスキー・ブランデー・テキーラで平均単価 30 USD 以上</td><td>1,308</td></tr><tr><td><code>SCENE_PARTY</code></td><td>パーティー・ショット</td><td>飲用シーン</td><td class="v">大分類がテキーラ・ウォッカ・リキュールで容量 750ml 以上</td><td>1,439</td></tr><tr><td><code>PROMO_GIFT</code></td><td>年末ギフト</td><td>売場企画</td><td class="v">大分類が特別パッケージ、または平均単価 50 USD 以上</td><td>1,285</td></tr><tr><td><code>PROMO_MINI</code></td><td>ミニボトル</td><td>売場企画</td><td class="v">容量 200ml 以下</td><td>527</td></tr><tr><td><code>PROMO_LARGE</code></td><td>大容量・徳用</td><td>売場企画</td><td class="v">容量 1,750ml 以上</td><td>450</td></tr><tr><td><code>PROMO_JAPAN</code></td><td>日本ブランド特集</td><td>売場企画</td><td class="v">日本ブランド（IS_JAPANESE_BRAND = TRUE）</td><td>32</td></tr></tbody></table></div></div>
-  <span class="pg">14</span>
+  <span class="pg">20</span>
 </section>
 <section class="slide" id="def-bridge">
   <h2>13. テーブル定義⑧　BRIDGE_PRODUCT_THEME</h2>
   <p class="lead">商品と販促テーマの対応表です。1商品が複数のテーマを持つので、多対多になります</p>
   <div class="dt dense"><p class="dt-h"><span class="dt-s">M:N</span><b>BRIDGE_PRODUCT_THEME</b> 商品 × テーマ（9,099 行・<b>複合主キー</b> ITEM_NO + THEME_CODE）</p><div style="overflow-x:auto;"><table><thead><tr><th>列名</th><th>型</th><th>意味</th><th>値の例・分布</th></tr></thead><tbody><tr><td><code>ITEM_NO</code></td><td>TEXT</td><td>商品番号 → DIM_PRODUCT</td><td class="v">4,615 SKU。テーマのない 433 SKU は行がない</td></tr><tr><td><code>THEME_CODE</code></td><td>TEXT</td><td>販促テーマコード → DIM_THEME</td><td class="v">SCENE_COCKTAIL 2,359 / SCENE_HIGHBALL 1,699 / SCENE_PARTY 1,439 / SCENE_STRAIGHT 1,308 / PROMO_GIFT 1,285 / PROMO_MINI 527 / PROMO_LARGE 450 / PROMO_JAPAN 32</td></tr></tbody></table></div></div><div class="dt dense"><p class="dt-h"><b>1商品あたりのテーマ数</b>（DIM_PRODUCT 5,048 SKU）</p><div style="overflow-x:auto;"><table><thead><tr><th>テーマ数</th><th>SKU 数</th><th>商品の例</th></tr></thead><tbody><tr><td>0</td><td>433</td><td>54056 アロー アプリコット ブランデー</td></tr><tr><td>1</td><td>1,422</td><td>62725 CM ドン アガベ マンゴー マルガリータ ペットボトル</td></tr><tr><td>2</td><td>2,111</td><td>88767 トルティーヤ ホワイト</td></tr><tr><td>3</td><td>883</td><td>36908 マコーミック 80プルーフ ウォッカ ペットボトル</td></tr><tr><td>4</td><td>189</td><td>87712 テキーラ コモス レポサド ロサ</td></tr><tr><td>5</td><td>10</td><td>87290 カサミーゴス ブランコ</td></tr></tbody></table></div></div><p class="note">テーマ別に販売金額を合計すると、複数テーマを持つ商品が重複して数えられます。SV はこの重複を自動で取り除きます（Step 3）。</p>
-  <span class="pg">15</span>
+  <span class="pg">21</span>
 </section>
 <section class="slide" id="caveats">
   <h2>14. データの注意点</h2>
   <p class="lead">数字を読み違えないために、集計の前提を最初にそろえます</p>
   <div class="grid"><div class="card blue"><h3>データの性質</h3><ul><li><b>小売店から州への発注明細</b><ul><li>消費者の購買データではない。土日の発注はほぼない</li></ul></li><li><b>金額は USD、期間は 2025年1〜12月</b><ul><li>年度は日本式の4月始まり（1〜3月は 2024年度）</li></ul></li><li><b>四半期は年度基準</b><ul><li>1Q=4〜6月、2Q=7〜9月、<b>3Q=10〜12月（年末商戦）</b>、4Q=1〜3月</li></ul></li></ul></div><div class="card blue"><h3>集計で気をつける点</h3><ul><li><b>返品はマイナスの明細</b><ul><li>2,400 行、−350,356.89 USD</li></ul></li><li><b>仕入単価は 2025年7月以降のみ</b><ul><li>明細の 48.7% が NULL → 粗利率の材料は PRIVATE に</li></ul></li><li><b>カテゴリ・メーカーは取引時点の値</b><ul><li>年内に変わる商品があるため FACT 側のコードで結合</li></ul></li></ul></div></div>
-  <span class="pg">16</span>
+  <span class="pg">22</span>
 </section>
 <section class="slide" id="logical">
   <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　CREATE OR REPLACE SEMANTIC VIEW（TABLES・RELATIONSHIPS）</p>
   <h2>15. SV の論理モデル（Step 1）</h2>
   <p class="lead">物理テーブルに論理名を付け、主キーとリレーションシップで「どう結合するか」を SV に持たせます</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>論理テーブル</th><th>物理テーブル</th><th>主キー</th><th>主なメトリクス・ディメンション</th></tr></thead><tbody><tr><td>sales</td><td>MART.FACT_SALES</td><td>SALES_LINE_ID</td><td>total_sales、total_bottles、store_count（配荷店舗数）、sku_count、invoice_count、state_gross_margin_rate</td></tr><tr><td>dates</td><td>MART.DIM_DATE</td><td>DATE_KEY</td><td>year_month、fiscal_year、fiscal_quarter（IS_ENUM）</td></tr><tr><td>stores</td><td>MART.DIM_STORE</td><td>STORE_NO</td><td>chain_name、store_format（IS_ENUM）、city、county</td></tr><tr><td>products</td><td>MART.DIM_PRODUCT</td><td>ITEM_NO</td><td>item_name、volume_band、is_japanese_brand（FILTER）</td></tr><tr><td>categories</td><td>MART.DIM_CATEGORY</td><td>CATEGORY_CODE</td><td>major_category、category_name、origin_type</td></tr><tr><td>vendors</td><td>MART.DIM_VENDOR</td><td>VENDOR_NO</td><td>vendor_name（シノニム: メーカー、サプライヤー）</td></tr><tr><td>（派生）</td><td>-</td><td>-</td><td>avg_bottle_price = 販売金額 ÷ 本数、sales_per_store = 販売金額 ÷ 店舗数</td></tr></tbody></table></div>
-  <span class="pg">17</span>
+  <span class="pg">23</span>
 </section>
 <section class="slide" id="step1">
   <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　CREATE OR REPLACE SEMANTIC VIEW（FACTS〜AI_QUESTION_CATEGORIZATION）</p>
   <h2>16. Step 1　基本の SV：書き方と理由</h2>
   <p class="lead">主キー・PRIVATE・フィルタ・カスタム指示は、それぞれ効く場面が違います</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>書いたもの</th><th>理由</th></tr></thead><tbody><tr><td><code>PRIMARY KEY (SALES_LINE_ID)</code> など</td><td>リレーションの向き（多対1）と粒度を SV が判定できる</td></tr><tr><td><code>sales_to_stores AS sales (STORE_NO) REFERENCES stores</code></td><td>JOIN 条件を毎回書かなくてよい。名前で後から参照できる</td></tr><tr><td><code>PRIVATE sales.cost_amount</code></td><td>仕入金額は粗利率の材料にだけ使い、直接は見せない</td></tr><tr><td><code>exclude_returns</code> / <code>is_japanese_brand</code> <code>LABELS = (FILTER)</code></td><td>「返品を除く」「日本ブランド」を名前で指定できる</td></tr><tr><td><code>store_count AS COUNT(DISTINCT ...)</code></td><td>足し算できない指標こそ定義しておく</td></tr><tr><td><code>SAMPLE_VALUES (...) IS_ENUM</code></td><td>値が決まっている列。AI はこの中から値を選ぶ</td></tr><tr><td><code>AI_SQL_GENERATION</code> / <code>AI_QUESTION_CATEGORIZATION</code></td><td>SQL 生成の方針（USD・年度・3Q）と、データにない質問の扱いを分けて書く</td></tr></tbody></table></div>
-  <span class="pg">18</span>
+  <span class="pg">24</span>
 </section>
 <section class="slide" id="step1-check">
   <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　確認 2〜5</p>
   <h2>17. Step 1　確認結果</h2>
   <p class="lead">全体の合計と代表的な切り口で、SV の定義が正しく動くことを確かめます</p>
   <div style="overflow-x:auto;"><table class="t2"><thead><tr><th>確認</th><th>期待値</th></tr></thead><tbody><tr class="emph"><td>全体の合計（物理テーブルと SV の2行）</td><td>2行とも 販売金額 424,814,286.01 / 本数 30,440,723 / 店舗 2,243 / SKU 5,048</td></tr><tr><td>3Q の大分類 × 業態（1位）</td><td>ウイスキー × スーパー 14,822,060.23</td></tr><tr><td>日本ブランド・返品除く（3Q）</td><td>204,169.31 USD（288店）</td></tr><tr><td>PRIVATE ファクトを直接参照</td><td><code>invalid identifier 'SALES.COST_AMOUNT'</code></td></tr></tbody></table></div><p class="note">よくある間違い：SAMPLE_VALUES と IS_ENUM の順序を逆にする／シノニムを大量に付ける／AI_SQL_GENERATION に「断る」指示を書く</p>
-  <span class="pg">19</span>
+  <span class="pg">25</span>
 </section>
 <section class="slide" id="step1-studio">
   <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　確認 6（画面操作）</p>
   <h2>18. Step 1　Semantic Studio で確認する</h2>
   <p class="lead">SQL で作った SV を Snowsight で開くと、定義が YAML で表示されます。ここでは見るだけで、Deploy はしません</p>
   <div class="grid" style="grid-template-columns:5fr 7fr;"><div class="card blue"><h3>開き方と注意</h3><ul><li><b>AI &amp; ML » Cortex Analyst</b><ul><li>一覧から SV_LIQUOR_SALES を選ぶ。Workspaces の CoCo に「開いて」と頼んでもよい</li></ul></li><li><b>.sv.yaml として開く</b><ul><li>cortex-project.yaml も自動で作られるが、触らなくてよい</li></ul></li><li><b>Deploy は押さない</b><ul><li>SV が YAML の内容で置き換わる。Step 4 以降はマテリアライゼーションが消えるおそれ（未検証）</li></ul></li><li><b>画面が使えないとき</b><ul><li><code>SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW</code> で同じ点を確認する</li></ul></li></ul></div><div class="card"><h3>DDL と YAML の対応</h3><div style="overflow-x:auto;"><table class="t1"><thead><tr><th>DDL で書いたもの</th><th>YAML での表現</th></tr></thead><tbody><tr><td><code>TABLES</code> / <code>PRIMARY KEY</code></td><td><code>tables</code> / <code>primary_key</code></td></tr><tr><td><code>RELATIONSHIPS</code></td><td><code>relationships</code></td></tr><tr><td><code>PRIVATE</code></td><td><code>access_modifier: private_access</code></td></tr><tr><td><code>LABELS = (FILTER)</code></td><td><code>labels: [filter]</code></td></tr><tr><td><code>SAMPLE_VALUES</code> / <code>IS_ENUM</code></td><td><code>sample_values</code> / <code>is_enum: true</code></td></tr><tr><td><code>WITH SYNONYMS</code></td><td><code>synonyms</code></td></tr><tr><td>派生メトリクス</td><td>トップレベルの <code>metrics</code></td></tr><tr><td><code>AI_SQL_GENERATION</code><br><code>AI_QUESTION_CATEGORIZATION</code></td><td><code>module_custom_instructions</code> の<br><code>sql_generation</code> / <code>question_categorization</code></td></tr></tbody></table></div><p class="note">メニュー名はドキュメント（2026-12-01 時点）、YAML のキーは検証環境での実行結果に基づく</p></div></div>
-  <span class="pg">20</span>
+  <span class="pg">26</span>
 </section>
 <section class="slide" id="step2">
   <p class="sqlref">SQL: <code>sql/02_semantic_sql_vs_sql.sql</code>　(A)〜(C)、3通りの結果が完全に一致することを確かめる</p>
   <h2>19. Step 2　Semantic SQL と通常の SQL</h2>
   <p class="lead">同じ問い「3Q の大分類別の販売金額・配荷店舗数・平均単価」を3通りで書き、結果は一致します（MINUS で0行）</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>観点</th><th>(A) 通常の SQL</th><th>(B) SEMANTIC_VIEW() 句</th><th>(C) SV への標準 SQL</th></tr></thead><tbody><tr><td>JOIN と指標の定義</td><td>毎回自分で書く（ブレる）</td><td>SV の定義を使う</td><td>SV の定義を使う</td></tr><tr><td>重複計上の防止</td><td>自分で対処</td><td>自動</td><td>自動</td></tr><tr><td>マテリアライゼーション</td><td>使われない</td><td>自動で使われる</td><td>自動で使われる</td></tr><tr><td>柔軟性</td><td>最大</td><td>結果を CTE・ウィンドウ関数と組み合わせ可</td><td>ウィンドウ関数・JOIN は不可。HAVING は可</td></tr><tr><td>必要な権限</td><td>ベーステーブルの SELECT</td><td>SV の SELECT のみ</td><td>SV の SELECT のみ</td></tr></tbody></table></div><p class="note">(B) と (C) を合わせて Semantic SQL と呼ぶ。1位はウイスキー 39,054,988.28 USD / 2,085店 / 21.03 USD。3通りの突き合わせは 11 / 11 / 11 行、差分 0 / 0</p>
-  <span class="pg">21</span>
+  <span class="pg">27</span>
 </section>
 <section class="slide" id="step2-pitfall">
   <p class="sqlref">SQL: <code>sql/02_semantic_sql_vs_sql.sql</code>　例1・例2</p>
   <h2>20. Step 2　定義のブレが起きる例</h2>
   <p class="lead">SV に定義しておけば、誰が書いても同じ数字になります</p>
   <div class="grid"><div class="card bad"><h3>通常の SQL で起きること</h3><ul><li><b>単価列の AVG を使う</b><ul><li>リキュール 24.41（NULL を除外・本数の重みなし）</li></ul></li><li><b>メーカー別の配荷店舗数を足す</b><ul><li>68,038 店（1店舗が複数メーカーを扱う）</li></ul></li></ul></div><div class="card good"><h3>SV の定義を使うと</h3><ul><li><b>avg_bottle_price（派生メトリクス）</b><ul><li>リキュール 8.73（販売金額 ÷ 本数）</li></ul></li><li><b>store_count（COUNT DISTINCT）</b><ul><li>全体 2,243 店を正しく返す</li></ul></li></ul></div></div>
-  <span class="pg">22</span>
+  <span class="pg">28</span>
 </section>
 <section class="slide" id="step3">
   <p class="sqlref">SQL: <code>sql/03_sv_many_to_many.sql</code>　CREATE OR ALTER SEMANTIC VIEW（★Step 3 の行）</p>
   <h2>21. Step 3　多対多（商品 × 販促テーマ）</h2>
   <p class="lead">多対多を宣言するキーワードはなく、明細からブリッジの「主キーでない列」へ直接つなぐと多対多と判定されます</p>
   <div class="diagram"><svg viewBox="0 0 1270 170" role="img" aria-label="多対多のリレーションシップ" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="60" width="230" height="80" rx="10" fill="#E2F2FA"/><text x="135.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">sales</text><text x="135.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">FACT_SALES</text><rect x="360" y="60" width="300" height="80" rx="10" fill="#E2F2FA"/><text x="510.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">product_themes</text><text x="510.0" y="118.0" text-anchor="middle" font-size="13" fill="#262626">BRIDGE（主キー ITEM_NO, THEME_CODE）</text><rect x="770" y="60" width="230" height="80" rx="10" fill="#E2F2FA"/><text x="885.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">themes</text><text x="885.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">DIM_THEME</text><line x1="250" y1="100" x2="346.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="356,100 346.0,93.0 346.0,107.0" fill="#29B5E8"/><text x="303" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#5B5B5B">ITEM_NO</text><line x1="660" y1="100" x2="756.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="766,100 756.0,93.0 756.0,107.0" fill="#29B5E8"/><text x="713" y="90" text-anchor="middle" font-size="13" font-weight="400" fill="#5B5B5B">THEME_CODE</text><text x="1030" y="95" text-anchor="start" font-size="14" font-weight="400" fill="#5B5B5B">ITEM_NO だけの参照 =</text><text x="1030" y="115" text-anchor="start" font-size="14" font-weight="700" fill="#11567F">主キーでない列 → 多対多</text></svg></div><div style="overflow-x:auto;"><table class="t1"><thead><tr><th>試した定義</th><th>結果</th></tr></thead><tbody><tr><td>sales → products ← product_themes → themes（商品を経由）</td><td><code>The entities 'THEMES' and 'SALES' are not related.</code></td></tr><tr><td>上に加えて sales → product_themes も張る</td><td><code>Unsupported feature 'Multi-path in many-to-many relationship'.</code></td></tr><tr><td><b>sales → product_themes（直接の多対多）→ themes</b></td><td><b>正しく重複が除かれる（採用）</b></td></tr></tbody></table></div>
-  <span class="pg">23</span>
+  <span class="pg">29</span>
 </section>
 <section class="slide" id="step3-check">
   <p class="sqlref">SQL: <code>sql/03_sv_many_to_many.sql</code>　確認 1〜3</p>
   <h2>22. Step 3　二重計上の自動防止</h2>
   <p class="lead">素の JOIN では1商品が複数テーマに数えられて膨らみますが、SV は明細単位で重複を除きます（USD）</p>
   <div class="diagram"><svg viewBox="0 0 1270 300" role="img" aria-label="テーマグループ別の販売金額：素の JOIN と SV の比較" xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="250" x2="1260" y2="250" stroke="#cfd6dc" stroke-width="2"/><rect x="150" y="50.0" width="110" height="200.0" fill="#29B5E8"/><text x="205" y="42.000786889958334" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">619.2M</text><text x="205" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">飲用シーン・素の JOIN</text><rect x="430" y="125.9" width="110" height="124.1" fill="#29B5E8"/><text x="485" y="117.87727937082136" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">384.3M</text><text x="485" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">飲用シーン・SV</text><rect x="710" y="189.3" width="110" height="60.7" fill="#29B5E8"/><text x="765" y="181.29313425276962" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">188.0M</text><text x="765" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">売場企画・素の JOIN</text><rect x="990" y="194.7" width="110" height="55.3" fill="#29B5E8"/><text x="1045" y="186.74904709473208" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">171.1M</text><text x="1045" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">売場企画・SV</text></svg></div><p class="note">SV の値は明細 ID で DISTINCT した通常の SQL と一致。テーマ別の合計は全体（424.8M）を超えるのが正しい動作。全体はテーマを入れずに聞く。テーマなし（433 SKU）は 16,698,036.76</p>
-  <span class="pg">24</span>
+  <span class="pg">30</span>
 </section>
 <section class="slide" id="step4">
   <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)</p>
   <h2>23. Step 4　マテリアライゼーション：使われる条件</h2>
   <p class="lead">年月 × 大分類 × 業態で事前集計し、作成前後にチェック関数で「使われるか」を確かめます（GA）</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>チェック</th><th>結果</th><th>理由</th></tr></thead><tbody><tr><td>(a) 大分類だけに再集計</td><td>ELIGIBLE</td><td>SUM は粗い粒度に再集計できる</td></tr><tr><td>(b) 配荷店舗数を大分類に再集計</td><td>NON_REAGGREGATABLE_METRIC</td><td>COUNT(DISTINCT) は再集計できない</td></tr><tr><td>(c) メーカー別</td><td>MISSING_DIMENSION</td><td>vendor_name を物理化していない</td></tr><tr><td>(e) 年末商戦を fiscal_quarter = '3Q' で絞る</td><td>FILTER_NOT_COVERED</td><td>fiscal_quarter を物理化していない</td></tr><tr><td>(f) 同じ期間を year_month BETWEEN で絞る</td><td>ELIGIBLE</td><td>物理化した列で絞れば使える</td></tr><tr><td>(g) 標準 SQL</td><td>ELIGIBLE</td><td>標準 SQL にも効く</td></tr><tr><td>(h) 派生メトリクス avg_bottle_price</td><td>MISSING_METRIC</td><td>派生メトリクスは物理化できない</td></tr></tbody></table></div>
-  <span class="pg">25</span>
+  <span class="pg">31</span>
 </section>
 <section class="slide" id="step4-effect">
   <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　効果を測る・SV の定義を変更するとき</p>
   <h2>24. Step 4　効果と、定義を変えるときの注意</h2>
   <p class="lead">スキャン量は約 1/2,200。一方で SV の作り直し方によっては、マテリアライゼーションが消えます</p>
   <div class="grid"><div class="card good"><h3>効果</h3><ul><li><b>スキャン量</b><ul><li><span class="kpi"><s>41,848,320 B</s> → <b>18,944 B</b></span></li></ul></li><li><b>実行計画</b><ul><li>TableScan MAT_MONTH_CATEGORY_FORMAT</li></ul></li><li><b>状態</b><ul><li>ACTIVE、FULL リフレッシュ約3秒。所要時間はばらつくためスキャン量で評価</li></ul></li></ul></div><div class="card bad"><h3>DDL 変更時の注意</h3><ul><li><b>CREATE OR REPLACE</b><ul><li>マテリアライゼーションがすべて消える</li></ul></li><li><b>CREATE OR ALTER で MAX_STALENESS なし</b><ul><li>エラー。ただし部分的に反映されることがある</li></ul></li><li><b>使用中のメトリクスの式を変える</b><ul><li>すぐ使われなくなり、次のリフレッシュで SUSPENDED</li></ul></li></ul></div></div>
-  <span class="pg">26</span>
+  <span class="pg">32</span>
 </section>
 <section class="slide" id="step5">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-1・5-2</p>
   <h2>25. Step 5　Cortex Agent が SV を使う流れ</h2>
   <p class="lead">エージェントは SV の定義を参考に、物理テーブルに対する通常の SQL を書いて実行します</p>
   <div class="diagram"><svg viewBox="0 0 1270 270" role="img" aria-label="Cortex Agent の処理の流れ" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="50" width="220" height="100" rx="10" fill="#E2F2FA"/><text x="110.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">質問</text><text x="110.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">CoWork / DATA_AGENT_RUN</text><rect x="262" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="377.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">Cortex Agent</text><text x="377.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">orchestration: auto</text><rect x="534" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="649.0" y="96.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">Cortex Analyst ツール</text><text x="649.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">SV の定義を読み込む</text><rect x="806" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="911.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">SQL 生成</text><text x="911.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">論理名（__sales 等）</text><rect x="1058" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="1163.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">実行</text><text x="1163.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">物理テーブルの SQL</text><line x1="220" y1="100" x2="248.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="258,100 248.0,93.0 248.0,107.0" fill="#29B5E8"/><line x1="492" y1="100" x2="520.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="530,100 520.0,93.0 520.0,107.0" fill="#29B5E8"/><line x1="764" y1="100" x2="792.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="802,100 792.0,93.0 792.0,107.0" fill="#29B5E8"/><line x1="1016" y1="100" x2="1044.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="1054,100 1044.0,93.0 1044.0,107.0" fill="#29B5E8"/><rect x="0" y="190" width="1268" height="64" rx="10" fill="#EEF2F5"/><text x="634" y="228" text-anchor="middle" font-size="16" font-weight="400" fill="#262626">SEMANTIC_VIEW() 句は実行できず（SQL_ARBITRARY_BLOCKED）、マテリアライゼーションも使われない</text></svg></div><p class="note">LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT。ツール名 Liquor_Sales_Analyst と tool_resources のキーは完全一致させる。期待値：ウイスキー 39,054,988.28 USD / 2,085店</p>
-  <span class="pg">27</span>
+  <span class="pg">33</span>
 </section>
 <section class="slide" id="step5-fix">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-3・5-4</p>
   <h2>26. Step 5　配荷率の食い違いと直し方</h2>
   <p class="lead">SV にない指標はエージェントが式を決めます。社内定義は、カスタム指示と VQR で伝えます</p>
   <div class="grid"><div class="card bad"><h3>修正前（5-3）</h3><ul><li><b>分母を「3Q に発注があった店舗」と解釈</b><ul><li>2,094 店で割り、ディアジオ・アメリカズ 96.8%</li></ul></li><li><b>SQL としては正しいが社内定義と違う</b><ul><li>分母は期間・カテゴリで絞らない年間の全店舗</li></ul></li></ul></div><div class="card good"><h3>修正後（5-4）</h3><ul><li><b>AI_SQL_GENERATION に定義を追加</b><ul><li>配荷率の分母、シェア、品揃え数、テーマの二重計上</li></ul></li><li><b>VQR「メーカー別の配荷率は？」を1件追加</b><ul><li>90.4%（2,027 ÷ 2,243）で正解の SQL と一致</li></ul></li></ul></div></div><p class="note">正解は SEMANTIC_VIEW() の結果を CTE にして外側の SQL で割る（90.37%）。CREATE OR ALTER（MAX_STALENESS 付き）なのでマテリアライゼーションは ACTIVE のまま</p>
-  <span class="pg">28</span>
+  <span class="pg">34</span>
 </section>
 <section class="slide" id="step5-info">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-2〜5-5 の応答（Liquor_Sales_Analyst ツールの結果）</p>
   <h2>27. エージェントに渡る SV の情報</h2>
   <p class="lead">検証環境で応答を確認した結果です。PRIVATE はクエリで隠すだけで、セキュリティ機能ではありません</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>SV の要素</th><th>エージェントに渡るか</th></tr></thead><tbody><tr><td>テーブル・列の説明、SAMPLE_VALUES</td><td>渡る</td></tr><tr><td>メトリクスの式・説明・シノニム、派生メトリクス</td><td>渡る（派生は model_level_metrics）</td></tr><tr><td>リレーションシップ</td><td>渡る。多対多も many_to_one として渡る → 重複除去は SQL 次第</td></tr><tr><td>フィルタ</td><td>通常のファクト・ディメンションとして渡る（FILTER ラベルは渡らない）</td></tr><tr><td>PRIVATE のファクト</td><td>渡る</td></tr><tr><td>テーブルのシノニム</td><td>今回の応答には含まれていなかった</td></tr><tr><td>カスタム指示、VQR</td><td>渡る</td></tr><tr><td>マテリアライゼーション</td><td>使われない</td></tr></tbody></table></div>
-  <span class="pg">29</span>
+  <span class="pg">35</span>
 </section>
 <section class="slide" id="summary">
   <h2>28. まとめ：どの要素が、どの使い方で効くか</h2>
   <p class="lead">Semantic SQL は定義どおりに計算し、AI は定義を参考に SQL を書きます。AI の精度は SV の説明と指示で決まります</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>要素</th><th>Semantic SQL（人・BI）</th><th>Cortex Agent / CoWork</th></tr></thead><tbody><tr><td>主キー・リレーションシップ</td><td>自動 JOIN</td><td>JOIN の経路として使う</td></tr><tr><td>メトリクス・派生メトリクス</td><td>定義どおりに計算</td><td>定義を参考に SQL を書く</td></tr><tr><td>COMMENT・SAMPLE_VALUES</td><td>-</td><td>精度に最も効く</td></tr><tr><td>SV のメトリクスにできない指標（配荷率）</td><td>結果を外側の SQL で計算</td><td>カスタム指示と VQR で定義を伝える</td></tr><tr><td>多対多</td><td>自動で重複除去</td><td>SQL 次第 → カスタム指示で注意を伝える</td></tr><tr><td>マテリアライゼーション</td><td>自動で使われる</td><td>使われない</td></tr></tbody></table></div>
-  <span class="pg">30</span>
+  <span class="pg">36</span>
 </section>
 <section class="slide" id="checklist">
   <h2>29. 本番化チェックリスト</h2>
   <p class="lead">ハンズオンで確かめたことを、本番の SV に持ち込むための確認項目です</p>
   <div class="grid"><div class="card blue"><h3>定義の品質</h3><ul><li><b>すべてのテーブルと列に説明</b><ul><li>社内用語・略語の意味も書く</li></ul></li><li><b>間違えやすい指標をメトリクスに</b><ul><li>COUNT DISTINCT、比率、よく使う条件はフィルタに</li></ul></li><li><b>メトリクスにできない指標の定義</b><ul><li>配荷率・シェアはカスタム指示か VQR で伝える</li></ul></li></ul></div><div class="card blue"><h3>AI と運用</h3><ul><li><b>カスタム指示を用途で分ける</b><ul><li>SQL 生成用と質問分類用を混ぜない</li></ul></li><li><b>VQR と評価セット</b><ul><li>よく聞かれる質問に VQR、10問程度で SV の値と照合</li></ul></li><li><b>変更は CREATE OR ALTER</b><ul><li>マテリアライゼーションがあれば MAX_STALENESS を DDL に書く</li></ul></li></ul></div></div>
-  <span class="pg">31</span>
+  <span class="pg">37</span>
 </section>
 
 <section class="slide cover closing">
