@@ -42,3 +42,20 @@ CREATE OR REPLACE GIT REPOSITORY LIQUOR_HANDSON.GIT.HANDSON_REPO
 
 -- リポジトリの setup/01_setup_all.sql を実行する（テーブル作成、データ読み込み、検証）
 EXECUTE IMMEDIATE FROM @LIQUOR_HANDSON.GIT.HANDSON_REPO/branches/main/setup/01_setup_all.sql;
+
+-- =============================================================================
+-- （任意）Git リポジトリをワークスペースとして追加する手順
+--   ハンズオンのファイルを Snowsight 上で開いて編集・実行したい場合に行う
+--
+--   1. Snowsight の左メニューから「Projects」>「Workspaces」を開く
+--   2. ワークスペース名の横にある「＋」（または「My Workspace」のプルダウン）から
+--      「Create Workspace」>「From Git repository」を選ぶ
+--   3. 次のとおり入力する
+--        Repository URL : https://github.com/sfc-gh-rkato/snowflake-semantic-view-handson.git
+--        Workspace name : snowflake-semantic-view-handson（任意）
+--        API integration: HANDSON_GIT_API（上で作成したもの）
+--        認証           : Public repository（認証不要）
+--   4. 「Create」を押す。リポジトリのファイルがワークスペースに読み込まれる
+--   5. 左のファイルツリーから各ステップの SQL ファイルを開き、
+--      右上のコンテキストで ロール=ACCOUNTADMIN、ウェアハウス=COMPUTE_WH を選んで実行する
+-- =============================================================================
