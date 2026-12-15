@@ -359,14 +359,25 @@
     },
     {
       "id": "step3-check",
-      "title": "Step 3　二重計上の自動防止",
+      "title": "Step 3　確認 1・2：素の JOIN の重複と SV の自動除去",
       "dataSources": [
         {
           "type": "file",
           "path": "handson/sql/03_sv_many_to_many.sql"
         }
       ],
-      "producerNotes": "スライド右上の SQL 参照: sql/03_sv_many_to_many.sql（確認 1〜3）"
+      "producerNotes": "スライド右上の SQL 参照: sql/03_sv_many_to_many.sql（確認 1・確認 2）。明細例（SALES_LINE_ID=6 グラン センテナリオ レポサド 513.00→1,539.00）と重複サマリ（売場企画 108,074明細/+16.89M、飲用シーン 1,004,586明細/+234.92M）は 2026-12-15 検証環境で実測"
+    },
+    {
+      "id": "step3-sum",
+      "title": "Step 3　確認 3：テーマ別の足し算 ≠ 全体（正しい動作）",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/03_sv_many_to_many.sql"
+        }
+      ],
+      "producerNotes": "スライド右上の SQL 参照: sql/03_sv_many_to_many.sql（確認 3）。テーマ別合計の和 823,870,127.51 vs 全体 424,814,286.01（差 399,055,841.50 / 1.94倍）は 2026-12-15 検証環境で実測"
     },
     {
       "id": "step4",
@@ -780,6 +791,40 @@ td.ae{color:var(--ink2)}
   .fm .res { margin:10px 0 4px; font-size:19px; font-weight:700; color:#262626; }
   .fm .res b { font-size:26px; color:#11567F; }
   .fm .real { margin:0; font-size:15px; line-height:1.55; color:#5B5B5B; }
+  /* Step 3 graphical flow */
+  .s3-flow { display:grid; grid-template-columns:1.15fr 1fr; gap:16px; align-items:stretch; }
+  .s3-box { border:1px solid #d5dde5; border-radius:8px; padding:10px 14px; background:#fff; display:flex; flex-direction:column; }
+  .s3-box.bad { border-top:4px solid #d9534f; background:#fffafa; }
+  .s3-box.good { border-top:4px solid #2e9d6a; background:#f6fbf8; }
+  .s3-box.info { border-top:4px solid var(--sf-blue); background:#f5fbfe; }
+  .s3-h { margin:0 0 6px; font-size:16px; font-weight:700; color:#11567F; display:flex; align-items:center; gap:8px; }
+  .s3-box.bad .s3-h { color:#b23b37; }
+  .s3-box.good .s3-h { color:#1f7a50; }
+  .s3-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; color:#fff; background:#11567F; }
+  .s3-box.bad .s3-pill { background:#d9534f; }
+  .s3-box.good .s3-pill { background:#2e9d6a; }
+  .s3-box.info .s3-pill { background:var(--sf-blue); }
+  .s3-sub { margin:6px 0 0; font-size:13px; line-height:1.45; color:#5B5B5B; }
+  .s3-sub b { color:#11567F; }
+  .s3-box.bad .s3-sub b { color:#b23b37; }
+  .s3-box.good .s3-sub b { color:#1f7a50; }
+  .s3-metrics { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+  .s3-m { background:#fff; border:1px solid #e6eaef; border-radius:6px; padding:6px 10px; }
+  .s3-m .l { font-size:11.5px; color:#6b7280; }
+  .s3-m .v { font-size:18px; font-weight:700; color:#b23b37; line-height:1.2; font-variant-numeric:tabular-nums; }
+  .s3-m .d { font-size:11.5px; color:#5B5B5B; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .s3-eq { margin-top:6px; padding:6px 10px; background:#fff; border:1px solid #cde9db; border-radius:6px; font-size:13px; line-height:1.45; color:#262626; font-variant-numeric:tabular-nums; }
+  .s3-eq b { color:#1f7a50; }
+  .s3-sum-grid { display:grid; grid-template-columns:1.25fr 0.75fr; gap:16px; align-items:stretch; }
+  .s3-kpi3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  .s3-kpi3 > div { border-radius:8px; padding:8px 12px; border:1px solid #e6eaef; background:#f8fafc; }
+  .s3-kpi3 > div.em { background:#fdf6f5; border-color:#f5c2c0; }
+  .s3-kpi3 > div.ok { background:#f3faf6; border-color:#bfe3cf; }
+  .s3-kpi3 .kl { font-size:11.5px; color:#6b7280; }
+  .s3-kpi3 .kv { font-size:20px; font-weight:800; color:#11567F; line-height:1.2; margin:2px 0; font-variant-numeric:tabular-nums; }
+  .s3-kpi3 > div.em .kv { color:#b23b37; }
+  .s3-kpi3 > div.ok .kv { color:#1f7a50; }
+  .s3-kpi3 .kd { font-size:11.5px; line-height:1.35; color:#5B5B5B; }
   /* ===== review comments (only with ?review): markers on slides, side panel, popover ===== */
   .rv-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
   .rv-hl { position:absolute; background:rgba(255,212,0,.32); box-shadow:inset 0 -2px #f2b705; border-radius:2px; }
@@ -1070,58 +1115,194 @@ SELECT * FROM SEMANTIC_VIEW(sv METRICS avg_bottle_price);</pre></div>
   <span class="pg">29</span>
 </section>
 <section class="slide" id="step3-check">
-  <p class="sqlref">SQL: <code>sql/03_sv_many_to_many.sql</code>　確認 1〜3</p>
-  <h2>22. Step 3　二重計上の自動防止</h2>
-  <p class="lead">素の JOIN では1商品が複数テーマに数えられて膨らみますが、SV は明細単位で重複を除きます（USD）</p>
-  <div class="diagram"><svg viewBox="0 0 1270 300" role="img" aria-label="テーマグループ別の販売金額：素の JOIN と SV の比較" xmlns="http://www.w3.org/2000/svg"><line x1="40" y1="250" x2="1260" y2="250" stroke="#cfd6dc" stroke-width="2"/><rect x="150" y="50.0" width="110" height="200.0" fill="#29B5E8"/><text x="205" y="42.000786889958334" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">619.2M</text><text x="205" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">飲用シーン・素の JOIN</text><rect x="430" y="125.9" width="110" height="124.1" fill="#29B5E8"/><text x="485" y="117.87727937082136" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">384.3M</text><text x="485" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">飲用シーン・SV</text><rect x="710" y="189.3" width="110" height="60.7" fill="#29B5E8"/><text x="765" y="181.29313425276962" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">188.0M</text><text x="765" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">売場企画・素の JOIN</text><rect x="990" y="194.7" width="110" height="55.3" fill="#29B5E8"/><text x="1045" y="186.74904709473208" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">171.1M</text><text x="1045" y="276" text-anchor="middle" font-size="16" font-weight="400" fill="#5B5B5B">売場企画・SV</text></svg></div><p class="note">SV の値は明細 ID で DISTINCT した通常の SQL と一致。テーマ別の合計は全体（424.8M）を超えるのが正しい動作。全体はテーマを入れずに聞く。テーマなし（433 SKU）は 16,698,036.76</p>
+  <p class="sqlref">SQL: <code>sql/03_sv_many_to_many.sql</code>　確認 1・確認 2</p>
+  <h2>22. Step 3　確認 1・2：素の JOIN の重複と SV の自動除去</h2>
+  <p class="lead">素の JOIN では同じグループ内で明細が多重計上されますが、SV は明細単位で重複を自動除去します</p>
+  <div class="s3-flow">
+    <div class="s3-box bad">
+      <p class="s3-h"><span class="s3-pill">確認 1</span>素の JOIN で起きる明細の多重計上</p>
+      <div class="diagram"><svg viewBox="0 0 680 206" role="img" aria-label="1明細が3テーマに重複して売上が3倍になる流れ" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="46" width="214" height="114" rx="10" fill="#E2F2FA" stroke="#29B5E8" stroke-width="1.5"/>
+        <text x="113" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#11567F">FACT_SALES（1 明細）</text>
+        <text x="113" y="94" text-anchor="middle" font-size="12.5" fill="#262626">SALES_LINE_ID = 6</text>
+        <text x="113" y="114" text-anchor="middle" font-size="12" fill="#5B5B5B">グラン センテナリオ レポサド</text>
+        <rect x="44" y="126" width="138" height="24" rx="5" fill="#11567F"/>
+        <text x="113" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">売上 $513.00</text>
+        <path d="M220 88 C255 88 255 34 288 34" fill="none" stroke="#d9534f" stroke-width="2.2"/>
+        <polygon points="294,34 285,29 285,39" fill="#d9534f"/>
+        <path d="M220 103 L288 103" fill="none" stroke="#d9534f" stroke-width="2.2"/>
+        <polygon points="294,103 285,98 285,108" fill="#d9534f"/>
+        <path d="M220 118 C255 118 255 172 288 172" fill="none" stroke="#d9534f" stroke-width="2.2"/>
+        <polygon points="294,172 285,167 285,177" fill="#d9534f"/>
+        <rect x="296" y="10" width="194" height="48" rx="8" fill="#FCEAEA" stroke="#e89a98" stroke-width="1.2"/>
+        <text x="393" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#b23b37">カクテルベース</text>
+        <text x="393" y="48" text-anchor="middle" font-size="12" fill="#5B5B5B">飲用シーン　+$513.00</text>
+        <rect x="296" y="79" width="194" height="48" rx="8" fill="#FCEAEA" stroke="#e89a98" stroke-width="1.2"/>
+        <text x="393" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#b23b37">ストレート・ロック</text>
+        <text x="393" y="117" text-anchor="middle" font-size="12" fill="#5B5B5B">飲用シーン　+$513.00</text>
+        <rect x="296" y="148" width="194" height="48" rx="8" fill="#FCEAEA" stroke="#e89a98" stroke-width="1.2"/>
+        <text x="393" y="169" text-anchor="middle" font-size="13" font-weight="700" fill="#b23b37">パーティー・ショット</text>
+        <text x="393" y="186" text-anchor="middle" font-size="12" fill="#5B5B5B">飲用シーン　+$513.00</text>
+        <path d="M490 34 C514 34 514 103 536 103" fill="none" stroke="#d9534f" stroke-width="2"/>
+        <path d="M490 103 L536 103" fill="none" stroke="#d9534f" stroke-width="2"/>
+        <path d="M490 172 C514 172 514 103 536 103" fill="none" stroke="#d9534f" stroke-width="2"/>
+        <polygon points="542,103 533,98 533,108" fill="#d9534f"/>
+        <rect x="544" y="54" width="130" height="98" rx="10" fill="#d9534f"/>
+        <text x="609" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">飲用シーンで</text>
+        <text x="609" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">3 回計上</text>
+        <text x="609" y="126" text-anchor="middle" font-size="18" font-weight="800" fill="#FFF4CC">$1,539.00</text>
+        <text x="609" y="143" text-anchor="middle" font-size="11" fill="#fdecea">($513 × 3)</text>
+      </svg></div>
+      <div class="s3-metrics">
+        <div class="s3-m"><div class="l">飲用シーンの重複サマリ</div><div class="v">+$234.92M 水増し</div><div class="d">2,202,253 明細中 <b>1,004,586 明細（46%）</b> が重複</div></div>
+        <div class="s3-m"><div class="l">売場企画の重複サマリ</div><div class="v">+$16.89M 水増し</div><div class="d">1,038,641 明細中 <b>108,074 明細（10%）</b> が重複</div></div>
+      </div>
+      <p class="s3-sub">全体売上が <b>$424.81M</b> なのに、素の JOIN では飲用シーンだけで <b>$619.22M（全体の 1.46 倍）</b> に膨らむ。</p>
+    </div>
+    <div class="s3-box good">
+      <p class="s3-h"><span class="s3-pill">確認 2</span>SV に聞くと明細単位で重複を自動除去</p>
+      <div class="diagram"><svg viewBox="0 0 560 220" role="img" aria-label="テーマグループ別の販売金額：素の JOIN と SV の比較" xmlns="http://www.w3.org/2000/svg">
+        <line x1="20" y1="180" x2="545" y2="180" stroke="#cfd6dc" stroke-width="1.8"/>
+        <line x1="20" y1="80" x2="545" y2="80" stroke="#11567F" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <text x="542" y="74" text-anchor="end" font-size="11.5" font-weight="700" fill="#11567F">全体合計 $424.81M</text>
+        <rect x="44" y="34" width="84" height="146" rx="4" fill="#e89a98"/>
+        <rect x="44" y="34" width="84" height="55.4" rx="4" fill="#d9534f"/>
+        <text x="86" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#b23b37">$619.22M</text>
+        <text x="86" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">+$234.92M</text>
+        <text x="86" y="198" text-anchor="middle" font-size="12.5" fill="#5B5B5B">飲用シーン</text>
+        <text x="86" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#b23b37">素の JOIN</text>
+        <rect x="150" y="89.4" width="84" height="90.6" rx="4" fill="#2e9d6a"/>
+        <text x="192" y="81" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a50">$384.30M</text>
+        <text x="192" y="198" text-anchor="middle" font-size="12.5" fill="#5B5B5B">飲用シーン</text>
+        <text x="192" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a50">SV（正解）</text>
+        <rect x="296" y="135.7" width="84" height="44.3" rx="4" fill="#e89a98"/>
+        <rect x="296" y="135.7" width="84" height="4.0" fill="#d9534f"/>
+        <text x="338" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#b23b37">$187.95M</text>
+        <text x="338" y="198" text-anchor="middle" font-size="12.5" fill="#5B5B5B">売場企画</text>
+        <text x="338" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#b23b37">素の JOIN</text>
+        <rect x="402" y="139.7" width="84" height="40.3" rx="4" fill="#2e9d6a"/>
+        <text x="444" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a50">$171.06M</text>
+        <text x="444" y="198" text-anchor="middle" font-size="12.5" fill="#5B5B5B">売場企画</text>
+        <text x="444" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#1f7a50">SV（正解）</text>
+      </svg></div>
+      <div class="s3-eq">飲用シーン: 619,217,563.71 − 234,921,208.37 = <b>384,296,355.34 USD</b><br>売場企画: 187,954,527.04 − 16,892,051.75 = <b>171,062,475.29 USD</b></div>
+      <p class="s3-sub">通常 SQL は毎回 <code>SELECT DISTINCT SALES_LINE_ID</code> が必要。SV なら不要（テーマなし 433 SKU は NULL 行 <b>$16.70M</b>）。</p>
+    </div>
+  </div>
   <span class="pg">30</span>
+</section>
+<section class="slide" id="step3-sum">
+  <p class="sqlref">SQL: <code>sql/03_sv_many_to_many.sql</code>　確認 3</p>
+  <h2>22-2. Step 3　確認 3：テーマ別の足し算 ≠ 全体（正しい動作）</h2>
+  <p class="lead">複数テーマに属する明細は各テーマに計上されます。全体や上位粒度は内訳を足さず SV に直接聞きます</p>
+  <div class="s3-sum-grid">
+    <div class="s3-box info">
+      <p class="s3-h"><span class="s3-pill">テーマ別（SV の正解）</span>各テーマは重複なしの正しい売上（USD）</p>
+      <div class="diagram"><svg viewBox="0 0 700 264" role="img" aria-label="テーマ別の販売金額の横棒グラフ" xmlns="http://www.w3.org/2000/svg">
+        <text x="182" y="21" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">カクテルベース</text>
+        <rect x="192" y="8" width="380" height="18" rx="4" fill="#29B5E8"/>
+        <text x="580" y="22" font-size="13" font-weight="700" fill="#11567F">$245.82M</text>
+        <text x="182" y="49" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">パーティー・ショット</text>
+        <rect x="192" y="36" width="236" height="18" rx="4" fill="#29B5E8"/>
+        <text x="436" y="50" font-size="13" font-weight="700" fill="#11567F">$152.62M</text>
+        <text x="182" y="77" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">ソーダ割り・ハイボール</text>
+        <rect x="192" y="64" width="224" height="18" rx="4" fill="#29B5E8"/>
+        <text x="424" y="78" font-size="13" font-weight="700" fill="#11567F">$144.85M</text>
+        <text x="182" y="105" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">ストレート・ロック</text>
+        <rect x="192" y="92" width="117" height="18" rx="4" fill="#29B5E8"/>
+        <text x="317" y="106" font-size="13" font-weight="700" fill="#11567F">$75.92M</text>
+        <line x1="12" y1="121" x2="688" y2="121" stroke="#e5e7eb" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="182" y="143" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">大容量・徳用</text>
+        <rect x="192" y="130" width="152" height="18" rx="4" fill="#11567F"/>
+        <text x="352" y="144" font-size="13" font-weight="700" fill="#11567F">$98.49M</text>
+        <text x="182" y="171" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">ミニボトル</text>
+        <rect x="192" y="158" width="69" height="18" rx="4" fill="#11567F"/>
+        <text x="269" y="172" font-size="13" font-weight="700" fill="#11567F">$44.49M</text>
+        <text x="182" y="199" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">年末ギフト</text>
+        <rect x="192" y="186" width="69" height="18" rx="4" fill="#11567F"/>
+        <text x="269" y="200" font-size="13" font-weight="700" fill="#11567F">$44.38M</text>
+        <text x="182" y="227" text-anchor="end" font-size="13" font-weight="700" fill="#11567F">日本ブランド特集</text>
+        <rect x="192" y="214" width="4" height="18" rx="2" fill="#11567F"/>
+        <text x="204" y="228" font-size="13" font-weight="700" fill="#11567F">$0.60M</text>
+        <text x="182" y="254" text-anchor="end" font-size="12.5" fill="#6b7280">NULL（テーマ未付与）</text>
+        <rect x="192" y="242" width="26" height="16" rx="4" fill="#9aa4ae"/>
+        <text x="226" y="255" font-size="12.5" font-weight="700" fill="#6b7280">$16.70M（433 SKU）</text>
+        <rect x="520" y="138" width="12" height="12" rx="2" fill="#29B5E8"/><text x="538" y="149" font-size="12" fill="#5B5B5B">飲用シーン（4テーマ）</text>
+        <rect x="520" y="160" width="12" height="12" rx="2" fill="#11567F"/><text x="538" y="171" font-size="12" fill="#5B5B5B">売場企画（4テーマ）</text>
+        <rect x="520" y="182" width="12" height="12" rx="2" fill="#9aa4ae"/><text x="538" y="193" font-size="12" fill="#5B5B5B">テーマなし</text>
+      </svg></div>
+    </div>
+    <div class="s3-box bad">
+      <p class="s3-h"><span class="s3-pill">比較</span>内訳を全部足すと全体の 1.94 倍</p>
+      <div class="diagram"><svg viewBox="0 0 430 212" role="img" aria-label="テーマ別合計の和と全体合計の比較" xmlns="http://www.w3.org/2000/svg">
+        <line x1="20" y1="168" x2="410" y2="168" stroke="#cfd6dc" stroke-width="1.8"/>
+        <rect x="64" y="26" width="110" height="142" rx="5" fill="#d9534f"/>
+        <text x="119" y="19" text-anchor="middle" font-size="15" font-weight="800" fill="#b23b37">$823.87M</text>
+        <text x="119" y="102" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">1.94 倍</text>
+        <text x="119" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#b23b37">テーマ別を合算</text>
+        <text x="119" y="203" text-anchor="middle" font-size="11.5" fill="#5B5B5B">全9行の SUM</text>
+        <rect x="256" y="94.8" width="110" height="73.2" rx="5" fill="#2e9d6a"/>
+        <text x="311" y="87" text-anchor="middle" font-size="15" font-weight="800" fill="#1f7a50">$424.81M</text>
+        <text x="311" y="136" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1.00 倍</text>
+        <text x="311" y="187" text-anchor="middle" font-size="13" font-weight="700" fill="#1f7a50">全体の合計（SV）</text>
+        <text x="311" y="203" text-anchor="middle" font-size="11.5" fill="#5B5B5B">テーマ指定なし</text>
+      </svg></div>
+      <p class="s3-sub">非排他タグのため横足しすると <b>+$399.06M</b> 超過。BI の自動合計行に注意。</p>
+    </div>
+  </div>
+  <div class="s3-kpi3">
+    <div class="em"><div class="kl">Step 3 の流れ ① 素の JOIN（確認 1）</div><div class="kv">+$234.92M</div><div class="kd">飲用シーンで 46% の明細が重複し $619.22M に膨張</div></div>
+    <div class="ok"><div class="kl">Step 3 の流れ ② SV に聞く（確認 2）</div><div class="kv">$384.30M / $171.06M</div><div class="kd">指定粒度で明細重複を自動除去し正解を返す</div></div>
+    <div><div class="kl">Step 3 の流れ ③ 正しい使い方（確認 3）</div><div class="kv">粒度ごとに SV へ</div><div class="kd">テーマ別合算 $823.87M（1.94倍）は NG。全体 $424.81M は直接聞く</div></div>
+  </div>
+  <span class="pg">31</span>
 </section>
 <section class="slide" id="step4">
   <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)</p>
   <h2>23. Step 4　マテリアライゼーション：使われる条件</h2>
   <p class="lead">年月 × 大分類 × 業態で事前集計し、作成前後にチェック関数で「使われるか」を確かめます（GA）</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>チェック</th><th>結果</th><th>理由</th></tr></thead><tbody><tr><td>(a) 大分類だけに再集計</td><td>ELIGIBLE</td><td>SUM は粗い粒度に再集計できる</td></tr><tr><td>(b) 配荷店舗数を大分類に再集計</td><td>NON_REAGGREGATABLE_METRIC</td><td>COUNT(DISTINCT) は再集計できない</td></tr><tr><td>(c) メーカー別</td><td>MISSING_DIMENSION</td><td>vendor_name を物理化していない</td></tr><tr><td>(e) 年末商戦を fiscal_quarter = '3Q' で絞る</td><td>FILTER_NOT_COVERED</td><td>fiscal_quarter を物理化していない</td></tr><tr><td>(f) 同じ期間を year_month BETWEEN で絞る</td><td>ELIGIBLE</td><td>物理化した列で絞れば使える</td></tr><tr><td>(g) 標準 SQL</td><td>ELIGIBLE</td><td>標準 SQL にも効く</td></tr><tr><td>(h) 派生メトリクス avg_bottle_price</td><td>MISSING_METRIC</td><td>派生メトリクスは物理化できない</td></tr></tbody></table></div>
-  <span class="pg">31</span>
+  <span class="pg">32</span>
 </section>
 <section class="slide" id="step4-effect">
   <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　効果を測る・SV の定義を変更するとき</p>
   <h2>24. Step 4　効果と、定義を変えるときの注意</h2>
   <p class="lead">スキャン量は約 1/2,200。一方で SV の作り直し方によっては、マテリアライゼーションが消えます</p>
   <div class="grid"><div class="card good"><h3>効果</h3><ul><li><b>スキャン量</b><ul><li><span class="kpi"><s>41,848,320 B</s> → <b>18,944 B</b></span></li></ul></li><li><b>実行計画</b><ul><li>TableScan MAT_MONTH_CATEGORY_FORMAT</li></ul></li><li><b>状態</b><ul><li>ACTIVE、FULL リフレッシュ約3秒。所要時間はばらつくためスキャン量で評価</li></ul></li></ul></div><div class="card bad"><h3>DDL 変更時の注意</h3><ul><li><b>CREATE OR REPLACE</b><ul><li>マテリアライゼーションがすべて消える</li></ul></li><li><b>CREATE OR ALTER で MAX_STALENESS なし</b><ul><li>エラー。ただし部分的に反映されることがある</li></ul></li><li><b>使用中のメトリクスの式を変える</b><ul><li>すぐ使われなくなり、次のリフレッシュで SUSPENDED</li></ul></li></ul></div></div>
-  <span class="pg">32</span>
+  <span class="pg">33</span>
 </section>
 <section class="slide" id="step5">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-1・5-2</p>
   <h2>25. Step 5　Cortex Agent が SV を使う流れ</h2>
   <p class="lead">エージェントは SV の定義を参考に、物理テーブルに対する通常の SQL を書いて実行します</p>
   <div class="diagram"><svg viewBox="0 0 1270 270" role="img" aria-label="Cortex Agent の処理の流れ" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="50" width="220" height="100" rx="10" fill="#E2F2FA"/><text x="110.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">質問</text><text x="110.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">CoWork / DATA_AGENT_RUN</text><rect x="262" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="377.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">Cortex Agent</text><text x="377.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">orchestration: auto</text><rect x="534" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="649.0" y="96.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">Cortex Analyst ツール</text><text x="649.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">SV の定義を読み込む</text><rect x="806" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="911.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">SQL 生成</text><text x="911.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">論理名（__sales 等）</text><rect x="1058" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="1163.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">実行</text><text x="1163.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">物理テーブルの SQL</text><line x1="220" y1="100" x2="248.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="258,100 248.0,93.0 248.0,107.0" fill="#29B5E8"/><line x1="492" y1="100" x2="520.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="530,100 520.0,93.0 520.0,107.0" fill="#29B5E8"/><line x1="764" y1="100" x2="792.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="802,100 792.0,93.0 792.0,107.0" fill="#29B5E8"/><line x1="1016" y1="100" x2="1044.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="1054,100 1044.0,93.0 1044.0,107.0" fill="#29B5E8"/><rect x="0" y="190" width="1268" height="64" rx="10" fill="#EEF2F5"/><text x="634" y="228" text-anchor="middle" font-size="16" font-weight="400" fill="#262626">SEMANTIC_VIEW() 句は実行できず（SQL_ARBITRARY_BLOCKED）、マテリアライゼーションも使われない</text></svg></div><p class="note">LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT。ツール名 Liquor_Sales_Analyst と tool_resources のキーは完全一致させる。期待値：ウイスキー 39,054,988.28 USD / 2,085店</p>
-  <span class="pg">33</span>
+  <span class="pg">34</span>
 </section>
 <section class="slide" id="step5-fix">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-3・5-4</p>
   <h2>26. Step 5　配荷率の食い違いと直し方</h2>
   <p class="lead">SV にない指標はエージェントが式を決めます。社内定義は、カスタム指示と VQR で伝えます</p>
   <div class="grid"><div class="card bad"><h3>修正前（5-3）</h3><ul><li><b>分母を「3Q に発注があった店舗」と解釈</b><ul><li>2,094 店で割り、ディアジオ・アメリカズ 96.8%</li></ul></li><li><b>SQL としては正しいが社内定義と違う</b><ul><li>分母は期間・カテゴリで絞らない年間の全店舗</li></ul></li></ul></div><div class="card good"><h3>修正後（5-4）</h3><ul><li><b>AI_SQL_GENERATION に定義を追加</b><ul><li>配荷率の分母、シェア、品揃え数、テーマの二重計上</li></ul></li><li><b>VQR「メーカー別の配荷率は？」を1件追加</b><ul><li>90.4%（2,027 ÷ 2,243）で正解の SQL と一致</li></ul></li></ul></div></div><p class="note">正解は SEMANTIC_VIEW() の結果を CTE にして外側の SQL で割る（90.37%）。CREATE OR ALTER（MAX_STALENESS 付き）なのでマテリアライゼーションは ACTIVE のまま</p>
-  <span class="pg">34</span>
+  <span class="pg">35</span>
 </section>
 <section class="slide" id="step5-info">
   <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-2〜5-5 の応答（Liquor_Sales_Analyst ツールの結果）</p>
   <h2>27. エージェントに渡る SV の情報</h2>
   <p class="lead">検証環境で応答を確認した結果です。PRIVATE はクエリで隠すだけで、セキュリティ機能ではありません</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>SV の要素</th><th>エージェントに渡るか</th></tr></thead><tbody><tr><td>テーブル・列の説明、SAMPLE_VALUES</td><td>渡る</td></tr><tr><td>メトリクスの式・説明・シノニム、派生メトリクス</td><td>渡る（派生は model_level_metrics）</td></tr><tr><td>リレーションシップ</td><td>渡る。多対多も many_to_one として渡る → 重複除去は SQL 次第</td></tr><tr><td>フィルタ</td><td>通常のファクト・ディメンションとして渡る（FILTER ラベルは渡らない）</td></tr><tr><td>PRIVATE のファクト</td><td>渡る</td></tr><tr><td>テーブルのシノニム</td><td>今回の応答には含まれていなかった</td></tr><tr><td>カスタム指示、VQR</td><td>渡る</td></tr><tr><td>マテリアライゼーション</td><td>使われない</td></tr></tbody></table></div>
-  <span class="pg">35</span>
+  <span class="pg">36</span>
 </section>
 <section class="slide" id="summary">
   <h2>28. まとめ：どの要素が、どの使い方で効くか</h2>
   <p class="lead">Semantic SQL は定義どおりに計算し、AI は定義を参考に SQL を書きます。AI の精度は SV の説明と指示で決まります</p>
   <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>要素</th><th>Semantic SQL（人・BI）</th><th>Cortex Agent / CoWork</th></tr></thead><tbody><tr><td>主キー・リレーションシップ</td><td>自動 JOIN</td><td>JOIN の経路として使う</td></tr><tr><td>メトリクス・派生メトリクス</td><td>定義どおりに計算</td><td>定義を参考に SQL を書く</td></tr><tr><td>COMMENT・SAMPLE_VALUES</td><td>-</td><td>精度に最も効く</td></tr><tr><td>SV のメトリクスにできない指標（配荷率）</td><td>結果を外側の SQL で計算</td><td>カスタム指示と VQR で定義を伝える</td></tr><tr><td>多対多</td><td>自動で重複除去</td><td>SQL 次第 → カスタム指示で注意を伝える</td></tr><tr><td>マテリアライゼーション</td><td>自動で使われる</td><td>使われない</td></tr></tbody></table></div>
-  <span class="pg">36</span>
+  <span class="pg">37</span>
 </section>
 <section class="slide" id="checklist">
   <h2>29. 本番化チェックリスト</h2>
   <p class="lead">ハンズオンで確かめたことを、本番の SV に持ち込むための確認項目です</p>
   <div class="grid"><div class="card blue"><h3>定義の品質</h3><ul><li><b>すべてのテーブルと列に説明</b><ul><li>社内用語・略語の意味も書く</li></ul></li><li><b>間違えやすい指標をメトリクスに</b><ul><li>COUNT DISTINCT、比率、よく使う条件はフィルタに</li></ul></li><li><b>メトリクスにできない指標の定義</b><ul><li>配荷率・シェアはカスタム指示か VQR で伝える</li></ul></li></ul></div><div class="card blue"><h3>AI と運用</h3><ul><li><b>カスタム指示を用途で分ける</b><ul><li>SQL 生成用と質問分類用を混ぜない</li></ul></li><li><b>VQR と評価セット</b><ul><li>よく聞かれる質問に VQR、10問程度で SV の値と照合</li></ul></li><li><b>変更は CREATE OR ALTER</b><ul><li>マテリアライゼーションがあれば MAX_STALENESS を DDL に書く</li></ul></li></ul></div></div>
-  <span class="pg">37</span>
+  <span class="pg">38</span>
 </section>
 
 <section class="slide cover closing">
