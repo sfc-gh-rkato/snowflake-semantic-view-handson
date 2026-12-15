@@ -5,8 +5,9 @@
 1. 基本の SV を作る
 2. Semantic SQL と通常の SQL を比べる
 3. 多対多のリレーションシップを追加する
-4. マテリアライゼーションで高速化する
-5. Cortex Agent と CoWork から SV を使う
+4. Cortex Agent と CoWork から SV を使う
+
+マテリアライゼーション（Semantic SQL の高速化）は本編から外し、[付録 E](#付録-e-マテリアライゼーションで-semantic-sql-を高速化する15分) の任意の演習にしています。
 
 > 本書の期待値とエラーメッセージは、2026-11-30 に講師の検証環境で実行して確認したものです。Preview 機能は今後動作が変わることがあります。
 >
@@ -23,10 +24,9 @@
 - [Step 2 Semantic SQL と通常の SQL](#step-2-semantic-sql-と通常の-sql12分)
 - [解説 A: Semantic SQL と通常の SQL、どちらが効果的か](#解説-a-semantic-sql-と通常の-sqlどちらが効果的か)
 - [Step 3 多対多（商品 × 販促テーマ）](#step-3-多対多商品--販促テーマ15分)
-- [Step 4 マテリアライゼーション](#step-4-マテリアライゼーション15分)
-- [Step 5 Cortex Agent と CoWork](#step-5-cortex-agent-と-cowork23分)
-- [Step 6 まとめ](#step-6-まとめ5分)
-- [付録](#付録)
+- [Step 4 Cortex Agent と CoWork](#step-4-cortex-agent-と-cowork25分)
+- [Step 5 まとめ](#step-5-まとめ5分)
+- [付録](#付録)（付録 E: [マテリアライゼーション](#付録-e-マテリアライゼーションで-semantic-sql-を高速化する15分)）
 - [出典](#出典)
 
 ---
@@ -40,7 +40,7 @@
 | SV とエージェントの置き場所 | `LIQUOR_HANDSON.SEMANTIC` |
 | ウェアハウス | `COMPUTE_WH`（X-Small）。なければセットアップで作る |
 | ロール | ACCOUNTADMIN（トライアル）。共有環境では SV・エージェントの作成権限があるロール |
-| クロスリージョン推論 | Step 5 で必要。セットアップで `ANY_REGION` にする。`SHOW PARAMETERS LIKE 'CORTEX_ENABLED_CROSS_REGION' IN ACCOUNT` で確認できる |
+| クロスリージョン推論 | Step 4 で必要。セットアップで `ANY_REGION` にする。`SHOW PARAMETERS LIKE 'CORTEX_ENABLED_CROSS_REGION' IN ACCOUNT` で確認できる |
 
 ### セットアップ（10分）
 
@@ -59,8 +59,8 @@
 | [sql/01_sv_basic.sql](sql/01_sv_basic.sql) | 1 | 基本の SV（`CREATE OR REPLACE`） |
 | [sql/02_semantic_sql_vs_sql.sql](sql/02_semantic_sql_vs_sql.sql) | 2 | 同じ問いを3通りで書いて比べる |
 | [sql/03_sv_many_to_many.sql](sql/03_sv_many_to_many.sql) | 3 | 多対多を追加する（`CREATE OR ALTER`） |
-| [sql/04_sv_materialization.sql](sql/04_sv_materialization.sql) | 4 | マテリアライゼーションを作り、効果を測る |
-| [sql/05_agent_cowork.sql](sql/05_agent_cowork.sql) | 5 | エージェントを作り、質問する |
+| [sql/04_agent_cowork.sql](sql/04_agent_cowork.sql) | 4 | エージェントを作り、質問する |
+| [sql/90_appendix_sv_materialization.sql](sql/90_appendix_sv_materialization.sql) | 付録 E（任意） | マテリアライゼーションを作り、効果を測る |
 | [sql/99_cleanup.sql](sql/99_cleanup.sql) | 後片付け | 作ったオブジェクトを削除する。末尾のコメントを外すと、セットアップしたものもすべて削除する |
 
 各ファイルは上から順に実行できます。Step 3 以降の DDL は SV 全体の定義を含んでいます。追加した行には `★Step N` の印があります。
@@ -78,14 +78,13 @@
 | 1 | 25分 | 基本の SV | 主キー、リレーションシップ、PRIVATE、派生メトリクス、フィルタ、説明、サンプル値、カスタム指示。Semantic Studio での確認 |
 | 2 | 12分 | Semantic SQL と通常の SQL | 3通りの書き方、定義のブレ、書けない構文 |
 | 3 | 15分 | 多対多 | 二重計上が自動で防がれること。テーマ別の合計は全体の合計と一致しない |
-| 4 | 15分 | マテリアライゼーション | 事前チェック、作成、効果の測定、使われない条件、DDL 変更時の注意 |
-| 5 | 23分 | Cortex Agent と CoWork | エージェントが書く SQL、SV に定義のない指標（配荷率）の食い違いと、その直し方 |
-| 6 | 5分 | まとめ | どの要素が、どの使い方で効くか |
-| - | 7分 | 質疑・予備 | 各 Step の質問、エージェントへの自由な質問 |
+| 4 | 25分 | Cortex Agent と CoWork | エージェントが書く SQL、SV に定義のない指標（配荷率）の食い違いと、その直し方 |
+| 5 | 5分 | まとめ | どの要素が、どの使い方で効くか |
+| - | 20分 | 質疑・予備 | 各 Step の質問、エージェントへの自由な質問。時間があれば付録 E（マテリアライゼーション、15分） |
 
-開始前にセットアップを済ませておくと、質疑・予備を 17分にできます。
+開始前にセットアップを済ませておくと、質疑・予備を 30分にできます。
 
-時間が足りない場合は、Step 4 の「効果を測る」と、Step 5 の 5-5 を省略します。
+時間が足りない場合は、Step 4 の 4-5 を省略します。
 
 ---
 
@@ -120,7 +119,7 @@ flowchart LR
 | カスタム指示 | SQL 生成の方針、質問の分類 | AI | SQL 生成用と質問分類用を混ぜない |
 | 検証済みクエリ（VQR） | 質問と正解の SQL の組 | AI | 説明を整えた後に、よく聞かれる質問から足す |
 | 多対多（Preview） | ブリッジ、または主キーでない列での関係 | 重複の自動除去 | Step 3 で扱う |
-| マテリアライゼーション | 事前集計 | Semantic SQL の高速化 | Step 4 で扱う |
+| マテリアライゼーション | 事前集計 | Semantic SQL の高速化 | 付録 E で扱う（任意） |
 
 ### データの注意点
 
@@ -204,7 +203,7 @@ SV は YAML ファイル（`.sv.yaml`）として開きます。ワークスペ�
 
 **注意**
 
-- **Deploy は押しません。** Deploy すると、既存の SV が YAML の内容で置き換わります。他の人が後から変更していても、確認せずに上書きします。Step 4 以降に Deploy すると、マテリアライゼーションが消えるおそれがあります（実機では未検証）。
+- **Deploy は押しません。** Deploy すると、既存の SV が YAML の内容で置き換わります。他の人が後から変更していても、確認せずに上書きします。付録 E でマテリアライゼーションを作った後に Deploy すると、マテリアライゼーションも消えるおそれがあります（実機では未検証）。
 - SV を開いて編集するには、SV を置くスキーマでの CREATE SEMANTIC VIEW、データベースとスキーマの USAGE、使うテーブルの SELECT が必要です。トライアルの ACCOUNTADMIN ならそのまま使えます。
 - 画面が使えない場合は、`SELECT SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW('LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES');` で SV の YAML を取り出して、同じ点を確認できます。
 - メニュー名と開き方は、Semantic Studio のドキュメント（2026-12-01 時点）に基づきます。YAML のキーは検証環境で `SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW` を実行して確認しました。
@@ -269,16 +268,15 @@ GROUP BY major_category;
 |---|---|---|---|
 | JOIN と指標の定義 | 毎回自分で書く（人によってずれる） | SV の定義を使う | SV の定義を使う |
 | 重複計上の防止（多対多など） | 自分で対処する | 自動 | 自動 |
-| マテリアライゼーション | 使われない | 自動で使われる | 自動で使われる |
 | 柔軟性 | 最大 | 結果を JOIN・CTE・ウィンドウ関数と組み合わせられる | JOIN・ウィンドウ関数・QUALIFY・PIVOT は書けない。HAVING とアドホック集計は書ける |
 | 必要な権限 | ベーステーブルの SELECT | SV の SELECT のみ | SV の SELECT のみ |
-| AI が生成する場合 | Cortex Agent はこちら（Step 5） | Cortex Analyst のルーティングモードは、まずこちらを試す（Semantic SQL になるのは全体の約10%） | - |
+| AI が生成する場合 | Cortex Agent はこちら（Step 4） | Cortex Analyst のルーティングモードは、まずこちらを試す（Semantic SQL になるのは全体の約10%） | - |
 
 **結論**
 
-- 定義済みの KPI を使う定型分析、BI、アプリでは **Semantic SQL が効果的** です。定義がそろい、二重計上を防げ、マテリアライゼーションも効きます。
+- 定義済みの KPI を使う定型分析、BI、アプリでは **Semantic SQL が効果的** です。定義がそろい、二重計上を防げます。マテリアライゼーション（付録 E）による高速化が効くのも Semantic SQL だけです。
 - SV にない加工や、明細の探索では通常の SQL を使います。`SEMANTIC_VIEW()` の結果を CTE にして、通常の SQL と組み合わせることもできます。
-- AI の精度は、SQL の書き方よりも **SV の品質（説明・メトリクス・カスタム指示・VQR）** で決まります（Step 5 で確認します）。
+- AI の精度は、SQL の書き方よりも **SV の品質（説明・メトリクス・カスタム指示・VQR）** で決まります（Step 4 で確認します）。
 
 ---
 
@@ -343,80 +341,15 @@ RELATIONSHIPS (
 
 ---
 
-## Step 4 マテリアライゼーション（15分）
+## Step 4 Cortex Agent と CoWork（25分）
 
-**ファイル**: [sql/04_sv_materialization.sql](sql/04_sv_materialization.sql)　※GA（2026-11-11）
-
-### 目的
-
-SV のディメンションとメトリクスを事前集計し、Semantic SQL を速くします。使われる条件と使われない条件を、作る前と作った後に関数で確かめます。
-
-### 操作
-
-1. `ALTER SEMANTIC VIEW ... SET MAX_STALENESS = '1 hour'`。これがないと事前チェックもできません。
-2. 作る前のチェック（`SYSTEM$CHECK_HYPOTHETICAL_SEMANTIC_VIEW_MATERIALIZATION_REWRITE`）。
-3. `ADD MATERIALIZATION mat_month_category_format`（年月 × 大分類 × 業態、加算できる4メトリクス、`IMMUTABLE WHERE (year_month < '2025-12')`）。
-4. `SHOW MATERIALIZATIONS` とリフレッシュ履歴を見る。
-5. 作った後のチェック（`SYSTEM$CHECK_SEMANTIC_VIEW_MATERIALIZATION_REWRITE`）。
-6. 結果キャッシュを切って、スキャン量と実行計画を比べる。
-
-### 期待値
-
-| チェック | 結果 | 理由 |
-|---|---|---|
-| (a) 大分類だけに再集計 | `ELIGIBLE` | SUM は粗い粒度に再集計できる |
-| (b) 配荷店舗数を大分類に再集計 | `NON_REAGGREGATABLE_METRIC` | COUNT(DISTINCT) は再集計できない（同じ粒度なら ELIGIBLE） |
-| (c) メーカー別 | `MISSING_DIMENSION` | vendor_name を物理化していない |
-| (d) 作成後、大分類だけ | `ELIGIBLE` | - |
-| (e) 年末商戦を `fiscal_quarter = '3Q'` で絞る | `FILTER_NOT_COVERED` | fiscal_quarter を物理化していない |
-| (f) 同じ期間を `year_month BETWEEN '2025-10' AND '2025-12'` で絞る | `ELIGIBLE` | 物理化した列で絞れば使える |
-| (g) 標準 SQL | `ELIGIBLE` | 標準 SQL にも効く |
-| (h) 派生メトリクス avg_bottle_price | `MISSING_METRIC` | - |
-
-| 項目 | 期待値 |
-|---|---|
-| 作成時のメッセージ | `FULL refresh mode was selected because: This materialization contains a complex query.`（複数テーブルにまたがるため自動で FULL） |
-| 状態 | `ACTIVE`、リフレッシュは約3秒 |
-| スキャン量（使う / 使わない） | 18,944 バイト / 41,848,320 バイト（約 1/2,200。2回の実行で同じ値） |
-| 所要時間 | どちらも 1秒未満。このデータ量では実行ごとにばらつき、逆転することもあるため、効果はスキャン量で見る |
-| 実行計画 | `TableScan LIQUOR_HANDSON.SEMANTIC.MAT_MONTH_CATEGORY_FORMAT` |
-
-### マテリアライゼーションにできないもの（エラーで確認）
-
-| 対象 | エラー |
-|---|---|
-| 派生メトリクス | `global metrics (derived metrics) are not supported in materializations.` |
-| 多対多の先のディメンション | `it is related to metric 'SALES.TOTAL_SALES' only through a many-to-many relationship.` |
-
-派生メトリクスそのものは含められませんが、材料の `total_sales` と `total_bottles` を物理化しておけば、それらを使うクエリは速くなります。
-
-### SV の定義を変更するとき（重要）
-
-| 方法 | マテリアライゼーション |
-|---|---|
-| `CREATE OR REPLACE SEMANTIC VIEW` | すべて消える |
-| `CREATE OR ALTER SEMANTIC VIEW`（MAX_STALENESS あり） | 残る。検証環境で確認済み |
-| `CREATE OR ALTER SEMANTIC VIEW`（MAX_STALENESS なし） | `Cannot unset MAX_STALENESS on semantic view while materializations exist.` のエラーになる。エラーでも `Partial updates may have been applied` と表示される |
-| マテリアライゼーションが使っているメトリクスの式を変える | すぐに使われなくなり、次のリフレッシュで SUSPENDED になる |
-
-`MAX_STALENESS` は DDL の末尾、`AI_QUESTION_CATEGORIZATION`（と `AI_VERIFIED_QUERIES`）の後に書きます。`AI_SQL_GENERATION` より前に書くと構文エラーになりました。
-
-### 補足
-
-- Cortex Code の `suggest-sv-materializations` スキルを使うと、クエリ履歴からマテリアライゼーションの候補を提案してくれます。
-- `IF EXISTS` は使えないため、04 を再実行するときは先に `DROP MATERIALIZATION` を実行します。
-
----
-
-## Step 5 Cortex Agent と CoWork（23分）
-
-**ファイル**: [sql/05_agent_cowork.sql](sql/05_agent_cowork.sql)
+**ファイル**: [sql/04_agent_cowork.sql](sql/04_agent_cowork.sql)
 
 ### 目的
 
 SV を Cortex Analyst ツールとして持つエージェントを作り、SQL と CoWork から質問します。エージェントが SV のどの情報を使い、どんな SQL を書くかを確かめます。
 
-### 5-1. エージェントを作る
+### 4-1. エージェントを作る
 
 ```sql
 CREATE OR REPLACE AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT
@@ -444,7 +377,7 @@ CREATE OR REPLACE AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT
 - `orchestration: auto` にすると、モデルは Snowflake が選びます。
 - `tool_resources` のキーは、ツールの `name` と完全に一致させます。
 
-### 5-2. SQL から質問する
+### 4-2. SQL から質問する
 
 `SNOWFLAKE.CORTEX.DATA_AGENT_RUN` の応答を `FLATTEN` すると、エージェントの手順と回答が取り出せます。
 
@@ -458,7 +391,7 @@ CREATE OR REPLACE AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT
 
 **期待値**: ウイスキー 39,054,988.28 USD / 2,085店（Step 2 と同じ値）
 
-### 5-3. 定義の食い違いを確かめる: 配荷率
+### 4-3. 定義の食い違いを確かめる: 配荷率
 
 社内の定義では、配荷率 = 条件に合う発注のあった店舗数 ÷ 年間の全店舗数（2,243店）です。分母は期間やカテゴリで絞り込みません。通常のメトリクスは WHERE で絞った後のデータで計算されるため、この分母はそのままではメトリクスにできません。そのため、今回の SV には配荷率を入れていません。
 
@@ -484,11 +417,11 @@ ORDER BY distribution_rate DESC LIMIT 5;
 | 聞き方 | 分母 | ディアジオ・アメリカズ |
 |---|---|---|
 | 上の SQL（正解） | 年間の全 2,243 店 | 90.37% |
-| エージェント（5-4 の修正前、検証環境での例） | 3Q に発注があった 2,094 店 | 96.8% |
+| エージェント（4-4 の修正前、検証環境での例） | 3Q に発注があった 2,094 店 | 96.8% |
 
 SV に定義のない指標は、エージェントが式を自分で決めます。どちらも SQL としては正しいのですが、社内の定義とは違います。
 
-### 5-4. SV を直す: 指標の定義と VQR を足す
+### 4-4. SV を直す: 指標の定義と VQR を足す
 
 `CREATE OR ALTER` で SV に次の2つを足します。
 
@@ -508,12 +441,12 @@ SV に定義のない指標は、エージェントが式を自分で決めま�
             GROUP BY v.vendor_name ORDER BY distribution_rate DESC NULLS LAST'
     )
   )
-  MAX_STALENESS = '1 hour'
+  -- MAX_STALENESS = '1 hour'   ← 付録 E を実施した後に再実行するときだけコメントを外す
 ```
 
-もう一度聞くと、エージェントの SQL は VQR と同じ形（分母 `(SELECT COUNT(DISTINCT store_no) FROM __sales)`）になります。回答はディアジオ・アメリカズ 90.4%（2,027 ÷ 2,243）で、5-3 の正解と一致します。マテリアライゼーションは ACTIVE のまま残ります。
+もう一度聞くと、エージェントの SQL は VQR と同じ形（分母 `(SELECT COUNT(DISTINCT store_no) FROM __sales)`）になります。回答はディアジオ・アメリカズ 90.4%（2,027 ÷ 2,243）で、4-3 の正解と一致します。
 
-### 5-5. 多対多と、データにない質問
+### 4-5. 多対多と、データにない質問
 
 | 質問 | 期待される動き（検証環境での結果） |
 |---|---|
@@ -522,11 +455,11 @@ SV に定義のない指標は、エージェントが式を自分で決めま�
 
 多対多のリレーションシップは、エージェントには `many_to_one` として渡っていました。今回は重複を正しく除けましたが、それはエージェントが SQL を工夫した結果です。SV の自動重複除去が効いたわけではありません。テーマの二重計上の注意は、カスタム指示にも書いておきます。
 
-### 5-6. CoWork から質問する
+### 4-6. CoWork から質問する
 
 1. Snowsight で **AI & ML » Agents** を開き、「酒類販売アナリスト（ハンズオン）」を選ぶ。
 2. **Preview in Snowflake CoWork** を選ぶ。
-3. サンプル質問か、5-2〜5-5 と同じ質問をする。
+3. サンプル質問か、4-2〜4-5 と同じ質問をする。
 4. 回答の詳細（ツールの実行内容）を開き、実行された SQL を確かめる。画面の表記は変わることがあります。
 
 CoWork オブジェクト（`SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT`）がある環境では、オブジェクトに追加していないエージェントは一覧に表示されません。ただし、上の直接リンクからは使えます。**講師の検証環境のような共有環境では CoWork オブジェクトを変更しません。** 自分専用のトライアルアカウントで一覧に表示する手順は [付録 B](#付録-b-トライアルアカウントでの実施) に書いています。
@@ -544,11 +477,10 @@ CoWork オブジェクト（`SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT`）がある�
 | PRIVATE のファクト | 渡る。PRIVATE は SV のクエリで隠すだけで、セキュリティの機能ではない |
 | テーブルのシノニム（メーカー等） | 今回の応答には含まれていなかった |
 | カスタム指示、VQR | 渡る |
-| マテリアライゼーション | 使われない（エージェントは物理テーブルの SQL を実行する） |
 
 ---
 
-## Step 6 まとめ（5分）
+## Step 5 まとめ（5分）
 
 ### どの要素が、どの使い方で効くか
 
@@ -562,7 +494,6 @@ CoWork オブジェクト（`SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT`）がある�
 | SV のメトリクスにできない指標（配荷率など） | `SEMANTIC_VIEW()` の結果を外側の SQL で計算 | エージェントが式を決める → カスタム指示と VQR で定義を伝える |
 | 多対多 | 自動で重複除去 | エージェントの SQL 次第 → カスタム指示で注意を伝える |
 | カスタム指示・VQR | - | 効く |
-| マテリアライゼーション | 自動で使われる | 使われない |
 
 ### 本番化チェックリスト
 
@@ -574,7 +505,8 @@ CoWork オブジェクト（`SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT`）がある�
 - [ ] SQL 生成用と質問分類用のカスタム指示を分けて書いている
 - [ ] よく聞かれる質問に VQR がある
 - [ ] 評価用の質問セット（10問程度）で、AI の回答を SV に直接聞いた値と照合している
-- [ ] SV の変更は `CREATE OR ALTER` で行い、マテリアライゼーションがあれば `MAX_STALENESS` を DDL に書いている
+- [ ] 多対多の切り口（1つの商品が複数テーマに属するなど）は、エージェントには多対1として渡るため、「テーマ別の合計を足さない・グループ単位で二重に数えない」注意をカスタム指示にも書いている
+- [ ] SV を変更したら評価用の質問セットを流し直し、意図しない回答の変化がないかを確かめている
 
 ---
 
@@ -619,9 +551,9 @@ LIMIT 20;
    ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT ADD AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT;
    GRANT USAGE ON SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT TO ROLE PUBLIC;
    ```
-   ACCOUNTADMIN 以外で使う場合は、[sql/05_agent_cowork.sql](sql/05_agent_cowork.sql) の末尾にある GRANT 文も実行します。
+   ACCOUNTADMIN 以外で使う場合は、[sql/04_agent_cowork.sql](sql/04_agent_cowork.sql) の末尾にある GRANT 文も実行します。
 4. **後片付け**: [sql/99_cleanup.sql](sql/99_cleanup.sql) を実行します。CoWork オブジェクトにエージェントを追加した場合は、先に `DROP AGENT` で外します。データベースや API 統合まで削除する場合は、ファイル末尾の B のコメントを外します。
-5. **AI 機能が使えない場合**: トライアルの種類によっては、Cortex の AI 機能が既定で無効のことがあります（出典の FAQ を参照）。Step 1〜4 の SQL は AI 機能を使わないので、そのまま実施できます（Semantic Studio での確認は、AI 機能が有効でないと使えない場合があります）。
+5. **AI 機能が使えない場合**: トライアルの種類によっては、Cortex の AI 機能が既定で無効のことがあります（出典の FAQ を参照）。Step 1〜3 と付録 E の SQL は AI 機能を使わないので、そのまま実施できます（Semantic Studio での確認は、AI 機能が有効でないと使えない場合があります）。
 
 ### 付録 C: 検証環境で確認したエラーメッセージ一覧
 
@@ -644,6 +576,79 @@ LIMIT 20;
 - **Cortex Search サービス**: 商品名のように値の種類が多い文字列の列には、Cortex Search サービスを付けると表記ゆれに強くなります。
 - **評価**: 10問程度の評価セットを作り、Cortex Analyst の評価機能で SQL の正確さを測ります。
 - **LOD（Preview）**: クエリと違う粒度の計算（シェア、配荷率の分母、店舗規模ランク）を SV に定義できます。Semantic SQL では使えますが、Cortex Agent と CoWork はまだ使いません。対応したら、[archive/README_LOD.md](archive/README_LOD.md) と [archive/03_sv_lod.sql](archive/03_sv_lod.sql) を本編に戻します。
+
+### 付録 E: マテリアライゼーションで Semantic SQL を高速化する（15分）
+
+**ファイル**: [sql/90_appendix_sv_materialization.sql](sql/90_appendix_sv_materialization.sql)　※GA（2026-11-11）
+
+#### 目的
+
+SV のディメンションとメトリクスを事前集計し、Semantic SQL を速くします。使われる条件と使われない条件を、作る前と作った後に関数で確かめます。
+
+本編（Step 0〜5）には含まない任意の演習です。Step 3 の後ならいつでも実施できます（Step 4 の後でもかまいません）。作った後に [sql/03_sv_many_to_many.sql](sql/03_sv_many_to_many.sql) や [sql/04_agent_cowork.sql](sql/04_agent_cowork.sql) の DDL を再実行する場合は、末尾の `MAX_STALENESS` 行のコメントを外します。
+
+#### どこで使われるか
+
+| 使い方 | マテリアライゼーション |
+|---|---|
+| Semantic SQL（`SEMANTIC_VIEW()` 句、SV に対する標準 SQL） | 自動で使われる |
+| 通常の SQL（物理テーブル） | 使われない |
+| Cortex Agent / CoWork | 使われない（エージェントは物理テーブルの SQL を実行する） |
+
+#### 操作
+
+1. `ALTER SEMANTIC VIEW ... SET MAX_STALENESS = '1 hour'`。これがないと事前チェックもできません。
+2. 作る前のチェック（`SYSTEM$CHECK_HYPOTHETICAL_SEMANTIC_VIEW_MATERIALIZATION_REWRITE`）。
+3. `ADD MATERIALIZATION mat_month_category_format`（年月 × 大分類 × 業態、加算できる4メトリクス、`IMMUTABLE WHERE (year_month < '2025-12')`）。
+4. `SHOW MATERIALIZATIONS` とリフレッシュ履歴を見る。
+5. 作った後のチェック（`SYSTEM$CHECK_SEMANTIC_VIEW_MATERIALIZATION_REWRITE`）。
+6. 結果キャッシュを切って、スキャン量と実行計画を比べる。
+
+#### 期待値
+
+| チェック | 結果 | 理由 |
+|---|---|---|
+| (a) 大分類だけに再集計 | `ELIGIBLE` | SUM は粗い粒度に再集計できる |
+| (b) 配荷店舗数を大分類に再集計 | `NON_REAGGREGATABLE_METRIC` | COUNT(DISTINCT) は再集計できない（同じ粒度なら ELIGIBLE） |
+| (c) メーカー別 | `MISSING_DIMENSION` | vendor_name を物理化していない |
+| (d) 作成後、大分類だけ | `ELIGIBLE` | - |
+| (e) 年末商戦を `fiscal_quarter = '3Q'` で絞る | `FILTER_NOT_COVERED` | fiscal_quarter を物理化していない |
+| (f) 同じ期間を `year_month BETWEEN '2025-10' AND '2025-12'` で絞る | `ELIGIBLE` | 物理化した列で絞れば使える |
+| (g) 標準 SQL | `ELIGIBLE` | 標準 SQL にも効く |
+| (h) 派生メトリクス avg_bottle_price | `MISSING_METRIC` | - |
+
+| 項目 | 期待値 |
+|---|---|
+| 作成時のメッセージ | `FULL refresh mode was selected because: This materialization contains a complex query.`（複数テーブルにまたがるため自動で FULL） |
+| 状態 | `ACTIVE`、リフレッシュは約3秒 |
+| スキャン量（使う / 使わない） | 18,944 バイト / 41,848,320 バイト（約 1/2,200。2回の実行で同じ値） |
+| 所要時間 | どちらも 1秒未満。このデータ量では実行ごとにばらつき、逆転することもあるため、効果はスキャン量で見る |
+| 実行計画 | `TableScan LIQUOR_HANDSON.SEMANTIC.MAT_MONTH_CATEGORY_FORMAT` |
+
+#### マテリアライゼーションにできないもの（エラーで確認）
+
+| 対象 | エラー |
+|---|---|
+| 派生メトリクス | `global metrics (derived metrics) are not supported in materializations.` |
+| 多対多の先のディメンション | `it is related to metric 'SALES.TOTAL_SALES' only through a many-to-many relationship.` |
+
+派生メトリクスそのものは含められませんが、材料の `total_sales` と `total_bottles` を物理化しておけば、それらを使うクエリは速くなります。
+
+#### SV の定義を変更するとき（重要）
+
+| 方法 | マテリアライゼーション |
+|---|---|
+| `CREATE OR REPLACE SEMANTIC VIEW` | すべて消える |
+| `CREATE OR ALTER SEMANTIC VIEW`（MAX_STALENESS あり） | 残る。検証環境で確認済み |
+| `CREATE OR ALTER SEMANTIC VIEW`（MAX_STALENESS なし） | `Cannot unset MAX_STALENESS on semantic view while materializations exist.` のエラーになる。エラーでも `Partial updates may have been applied` と表示される |
+| マテリアライゼーションが使っているメトリクスの式を変える | すぐに使われなくなり、次のリフレッシュで SUSPENDED になる |
+
+`MAX_STALENESS` は DDL の末尾、`AI_QUESTION_CATEGORIZATION`（と `AI_VERIFIED_QUERIES`）の後に書きます。`AI_SQL_GENERATION` より前に書くと構文エラーになりました。
+
+#### 補足
+
+- Cortex Code の `suggest-sv-materializations` スキルを使うと、クエリ履歴からマテリアライゼーションの候補を提案してくれます。
+- `IF EXISTS` は使えないため、90_appendix_sv_materialization.sql を再実行するときは先に `DROP MATERIALIZATION` を実行します。
 
 ---
 

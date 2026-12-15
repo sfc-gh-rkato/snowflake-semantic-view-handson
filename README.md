@@ -5,8 +5,9 @@
 1. 基本の SV を作る
 2. Semantic SQL と通常の SQL を比べる
 3. 多対多のリレーションシップを追加する
-4. マテリアライゼーションで高速化する
-5. Cortex Agent と Snowflake CoWork から SV を使う
+4. Cortex Agent と Snowflake CoWork から SV を使う
+
+付録（Appendix）として、マテリアライゼーションで Semantic SQL を高速化する演習も用意しています。
 
 手順書は [handson/README.md](handson/README.md) です。解説スライドは [handson/20261130_汎用_セマンティックビューハンズオン解説.html](handson/20261130_汎用_セマンティックビューハンズオン解説.html) です（ダウンロードしてブラウザで開きます）。
 
@@ -91,7 +92,7 @@ EXECUTE IMMEDIATE FROM @LIQUOR_HANDSON.GIT.HANDSON_REPO/branches/main/setup/01_s
 | `CREATE API INTEGRATION` や `ALTER ACCOUNT` で権限エラーになる | ロールが ACCOUNTADMIN か確かめる（ワークシート右上のロール） |
 | `EXECUTE IMMEDIATE FROM` で `File ... not found` になる | `ALTER GIT REPOSITORY LIQUOR_HANDSON.GIT.HANDSON_REPO FETCH;` を実行してから、最後の行だけをもう一度実行する |
 | 90_verify に NG がある | 最後の `EXECUTE IMMEDIATE FROM` の行だけをもう一度実行する（テーブルを作り直して読み込み直す） |
-| Step 5（Cortex Agent）で AI 機能が使えない | トライアルの種類によっては AI 機能が使えないことがあります。講師に確認してください |
+| Step 4（Cortex Agent）で AI 機能が使えない | トライアルの種類によっては AI 機能が使えないことがあります。講師に確認してください |
 
 ## 後片付け
 

@@ -8,7 +8,7 @@
 <title>セマンティックビュー ハンズオン全体解説</title>
 <script type="application/json" id="snowflake-report-metadata">
 {
-  "generated": "2026-12-14",
+  "generated": "2026-12-15",
   "intent": "セマンティックビュー ハンズオン（handson/README.md）の全体解説スライド。SV の各要素の解説、データ構造・リレーションを含む。URL に ?review を付けて開くと、修正箇所を選んでコメントを付けるレビュー機能が使える",
   "dataSources": [
     {
@@ -53,7 +53,7 @@
         },
         {
           "type": "file",
-          "path": "handson/sql/05_agent_cowork.sql"
+          "path": "handson/sql/04_agent_cowork.sql"
         }
       ],
       "producerNotes": "要素の役割と DDL の句は Snowflake ドキュメント（https://docs.snowflake.com/en/user-guide/views-semantic/overview 、https://docs.snowflake.com/en/sql-reference/sql/create-semantic-view 、https://docs.snowflake.com/en/user-guide/views-semantic/filters ）で 2026-12-03 に確認した。シノニムの扱いは https://docs.snowflake.com/en/user-guide/views-semantic/best-practices-modeling に合わせている"
@@ -118,7 +118,7 @@
           "path": "handson/sql/02_semantic_sql_vs_sql.sql"
         }
       ],
-      "producerNotes": "24.41 USD と 8.73 USD は Step 2（例1）の結果。派生メトリクスの参照ルールは https://docs.snowflake.com/en/user-guide/views-semantic/sql による。model_level_metrics は Step 5 の応答で確認した"
+      "producerNotes": "24.41 USD と 8.73 USD は Step 2（例1）の結果。派生メトリクスの参照ルールは https://docs.snowflake.com/en/user-guide/views-semantic/sql による。model_level_metrics は Step 4 の応答で確認した"
     },
     {
       "id": "comp-fact-vs-metric",
@@ -381,58 +381,25 @@
     },
     {
       "id": "step4",
-      "title": "Step 4　マテリアライゼーション：使われる条件",
+      "title": "Step 4　Cortex Agent が SV を使う流れ",
       "dataSources": [
         {
           "type": "file",
-          "path": "handson/sql/04_sv_materialization.sql"
+          "path": "handson/sql/04_agent_cowork.sql"
         }
       ],
-      "producerNotes": "スライド右上の SQL 参照: sql/04_sv_materialization.sql（作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)）"
+      "producerNotes": "スライド右上の SQL 参照: sql/04_agent_cowork.sql（4-1・4-2）"
     },
     {
-      "id": "step4-effect",
-      "title": "Step 4　効果と、定義を変えるときの注意",
+      "id": "step4-fix",
+      "title": "Step 4　配荷率の食い違いと直し方",
       "dataSources": [
         {
           "type": "file",
-          "path": "handson/sql/04_sv_materialization.sql"
+          "path": "handson/sql/04_agent_cowork.sql"
         }
       ],
-      "producerNotes": "スライド右上の SQL 参照: sql/04_sv_materialization.sql（効果を測る・SV の定義を変更するとき）"
-    },
-    {
-      "id": "step5",
-      "title": "Step 5　Cortex Agent が SV を使う流れ",
-      "dataSources": [
-        {
-          "type": "file",
-          "path": "handson/sql/05_agent_cowork.sql"
-        }
-      ],
-      "producerNotes": "スライド右上の SQL 参照: sql/05_agent_cowork.sql（5-1・5-2）"
-    },
-    {
-      "id": "step5-fix",
-      "title": "Step 5　配荷率の食い違いと直し方",
-      "dataSources": [
-        {
-          "type": "file",
-          "path": "handson/sql/05_agent_cowork.sql"
-        }
-      ],
-      "producerNotes": "スライド右上の SQL 参照: sql/05_agent_cowork.sql（5-3・5-4）"
-    },
-    {
-      "id": "step5-info",
-      "title": "エージェントに渡る SV の情報",
-      "dataSources": [
-        {
-          "type": "file",
-          "path": "handson/sql/05_agent_cowork.sql"
-        }
-      ],
-      "producerNotes": "スライド右上の SQL 参照: sql/05_agent_cowork.sql（5-2〜5-5 の応答（Liquor_Sales_Analyst ツールの結果））"
+      "producerNotes": "スライド右上の SQL 参照: sql/04_agent_cowork.sql（4-3・4-4）"
     },
     {
       "id": "summary",
@@ -441,6 +408,32 @@
     {
       "id": "checklist",
       "title": "本番化チェックリスト"
+    },
+    {
+      "id": "appendix",
+      "title": "Appendix　マテリアライゼーション"
+    },
+    {
+      "id": "apx-mat",
+      "title": "Appendix A-1　マテリアライゼーション：使われる条件",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/90_appendix_sv_materialization.sql"
+        }
+      ],
+      "producerNotes": "スライド右上の SQL 参照: sql/90_appendix_sv_materialization.sql（作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)）"
+    },
+    {
+      "id": "apx-mat-effect",
+      "title": "Appendix A-2　マテリアライゼーション：効果と、定義を変えるときの注意",
+      "dataSources": [
+        {
+          "type": "file",
+          "path": "handson/sql/90_appendix_sv_materialization.sql"
+        }
+      ],
+      "producerNotes": "スライド右上の SQL 参照: sql/90_appendix_sv_materialization.sql（効果を測る・SV の定義を変更するとき）"
     }
   ]
 }
@@ -452,7 +445,117 @@
     kind = area: rect（1360x765 基準の x, y, w, h）、elements（範囲の中心と範囲内の文字を含む要素の CSS パス）、text（範囲内の文字）
     comment（修正内容）/ resolution（AI が書く対応内容） -->
 <script type="application/json" id="review-comments">
-{"version":1,"updated":null,"comments":[]}
+{
+  "version": 1,
+  "updated": "2026-12-15T16:30:00+09:00",
+  "comments": [
+    {
+      "id": "c_mxo2ym329oo",
+      "status": "done",
+      "created": "2026-12-15T11:26:29+09:00",
+      "slide": "overview",
+      "page": 4,
+      "slideTitle": "2. ハンズオンの全体像",
+      "kind": "text",
+      "quote": {
+        "exact": "415分マテリアライゼーション事前チェック、効果測定、使われない条件、DDL 変更時の注意",
+        "prefix": "構文315分多対多二重計上の自動防止、テーマ別合計 ≠ 全体合計",
+        "suffix": "523分Cortex Agent と CoWorkエージェントの"
+      },
+      "position": {
+        "start": 305,
+        "end": 350
+      },
+      "element": "section#overview > div > table.t1 > tbody > tr:nth-of-type(6)",
+      "comment": "マテリアライゼーション部分はメインアジェンダからは削除して、Appendixにしたいです。",
+      "resolution": "全体像の表から Step 4 マテリアライゼーションの行を削除し、Agent を Step 4（25分）、まとめを Step 5 に繰り上げ。質疑・予備を 20分にして「時間があれば Appendix（15分）」と記載。アジェンダ・表紙の副題からも外し、末尾に Appendix（区切り + A-1・A-2）として移動。README・SQL（04_agent_cowork.sql / 90_appendix_sv_materialization.sql）も同じ構成に変更"
+    },
+    {
+      "id": "c_mxoa9u46brc",
+      "status": "done",
+      "created": "2026-12-15T14:51:10+09:00",
+      "slide": "step4-fix",
+      "page": 33,
+      "slideTitle": "26. Step 5 配荷率の食い違いと直し方",
+      "kind": "text",
+      "quote": {
+        "exact": "REATE OR ALTER（MAX_STALENESS 付き）なのでマテリアライゼーションは ACTIVE のまま",
+        "prefix": "結果を CTE にして外側の SQL で割る（90.37%）。C",
+        "suffix": "\n  35\n"
+      },
+      "position": {
+        "start": 375,
+        "end": 433
+      },
+      "element": "section#step5-fix > p.note:nth-of-type(3)",
+      "comment": "マテリアライゼーション部分はAppndixにするので記載を削除して",
+      "resolution": "注記の「CREATE OR ALTER（MAX_STALENESS 付き）なのでマテリアライゼーションは ACTIVE のまま」を削除し、「SV の変更は CREATE OR ALTER で行う」に変更。番号も Step 4（4-3・4-4）に変更"
+    },
+    {
+      "id": "c_mxoa7meau99",
+      "status": "done",
+      "created": "2026-12-15T14:49:27+09:00",
+      "slide": "step5-info",
+      "page": 36,
+      "slideTitle": "27. エージェントに渡る SV の情報",
+      "kind": "text",
+      "quote": {
+        "exact": "27. エージェントに渡る SV の情報",
+        "prefix": "（Liquor_Sales_Analyst ツールの結果）\n  ",
+        "suffix": "\n  検証環境で応答を確認した結果です。PRIVATE はクエリ"
+      },
+      "position": {
+        "start": 75,
+        "end": 95
+      },
+      "element": "section#step5-info > h2",
+      "comment": "このページは削除",
+      "resolution": "スライド「エージェントに渡る SV の情報」を削除。要点の「PRIVATE はセキュリティ機能ではない」は、まとめの表に PRIVATE の行として残した"
+    },
+    {
+      "id": "c_mxoa89flwro",
+      "status": "done",
+      "created": "2026-12-15T14:49:57+09:00",
+      "slide": "summary",
+      "page": 34,
+      "slideTitle": "28. まとめ：どの要素が、どの使い方で効くか",
+      "kind": "text",
+      "quote": {
+        "exact": "マテリアライゼーション",
+        "prefix": "多対多自動で重複除去SQL 次第 → カスタム指示で注意を伝える",
+        "suffix": "自動で使われる使われない\n  37\n"
+      },
+      "position": {
+        "start": 324,
+        "end": 335
+      },
+      "element": "section#summary > div > table.t1 > tbody > tr:nth-of-type(6) > td:nth-of-type(1)",
+      "comment": "マテリアライゼーション部分はAppndixにするので記載を削除して",
+      "resolution": "まとめの表からマテリアライゼーションの行を削除（マテリアライゼーションの使われ方は Appendix A-1 の注記に移動）"
+    },
+    {
+      "id": "c_mxoa908vi83",
+      "status": "done",
+      "created": "2026-12-15T14:50:31+09:00",
+      "slide": "checklist",
+      "page": 35,
+      "slideTitle": "29. 本番化チェックリスト",
+      "kind": "text",
+      "quote": {
+        "exact": "変更は CREATE OR ALTERマテリアライゼーションがあれば MAX_STALENESS を DDL に書く",
+        "prefix": "セットよく聞かれる質問に VQR、10問程度で SV の値と照合",
+        "suffix": "\n  38\n"
+      },
+      "position": {
+        "start": 249,
+        "end": 307
+      },
+      "element": "section#checklist > div.grid > div.card:nth-of-type(2) > ul > li:nth-of-type(3)",
+      "comment": "マテリアライゼーション部分はAppndixにするので記載を削除して。その代わり別の示唆を追加して。",
+      "resolution": "「変更は CREATE OR ALTER / MAX_STALENESS」を削除し、代わりに「多対多は AI にも注意を伝える（エージェントには多対1として渡る）」を追加。VQR の項目に「SV の変更のたびに評価セットを流す」を追記"
+    }
+  ]
+}
 </script>
 <style>
   :root { --sf-blue:#29B5E8; --sf-mid:#11567F; --sf-dark:#000000; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --soft:#f0f9fd; }
@@ -482,6 +585,10 @@
   .divider .dv-title { margin:auto 0; font-size:64px; line-height:1.2; font-weight:700; letter-spacing:1px; color:#fff; text-transform:uppercase; }
   .divider .cv-copy { margin-top:0; }
   .divider .pg { color:#fff; }
+.divider .dv-wrap { margin:auto 0; }
+.divider .dv-wrap .dv-title { margin:0; }
+.divider .dv-sub { margin:24px 0 0; font-size:24px; font-weight:700; line-height:1.6; color:#fff; }
+.divider .dv-sub code { font-family:ui-monospace, Menlo, monospace; font-size:20px; font-weight:400; color:#E2F2FA; }
   .slide h2::before { content:""; position:absolute; left:calc(-1 * var(--pad)); top:-2px; bottom:-2px; width:8px; background:var(--sf-blue); }
   .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); }
   .card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; background:#fff; }
@@ -891,7 +998,7 @@ td.ae{color:var(--ink2)}
   <div class="cv-title">
     <h1><span class="l1">セマンティックビュー</span><span class="l2">ハンズオン全体解説</span></h1>
     <!-- OPTIONAL subtitle: remove this line when the user approves no subtitle -->
-    <p class="cv-sub">アイオワ州 酒類発注データで学ぶ SV・多対多・マテリアライゼーション・Cortex Agent</p>
+    <p class="cv-sub">アイオワ州 酒類発注データで学ぶ SV・多対多・Cortex Agent</p>
   </div>
   <p class="cv-date">2026.11.30<br>Snowflake G.K.</p>
   <p class="cv-copy">&copy; 2026 Snowflake Inc. All Rights Reserved</p>
@@ -908,26 +1015,26 @@ td.ae{color:var(--ink2)}
 
 <section class="slide" id="agenda">
   <h2>1. アジェンダ</h2>
-  <p class="lead">README の Step 0〜6 に沿って、データ構造から AI 活用までを順に解説します</p>
-  <div class="agenda"><div class="agc"><div class="ag"><span class="n">01</span><span class="t">ストーリーと全体像<span class="d">時間割と SV の構成要素</span></span></div><div class="ag"><span class="n">02</span><span class="t">データ構造<span class="d">ER図・テーブル定義・注意点</span></span></div><div class="ag"><span class="n">03</span><span class="t">Step 1 基本の SV<span class="d">主キー・リレーション・メトリクス</span></span></div><div class="ag"><span class="n">04</span><span class="t">Step 2 Semantic SQL<span class="d">3通りの書き方を比較</span></span></div></div><div class="agc"><div class="ag"><span class="n">05</span><span class="t">Step 3 多対多<span class="d">商品 × 販促テーマ</span></span></div><div class="ag"><span class="n">06</span><span class="t">Step 4 マテリアライゼーション<span class="d">事前集計で高速化</span></span></div><div class="ag"><span class="n">07</span><span class="t">Step 5 Cortex Agent と CoWork<span class="d">AI が書く SQL と定義の伝え方</span></span></div><div class="ag"><span class="n">08</span><span class="t">Step 6 まとめ<span class="d">要素の効き方と本番化チェック</span></span></div></div></div>
+  <p class="lead">README の Step 0〜5 に沿って、データ構造から AI 活用までを順に解説します（マテリアライゼーションは Appendix）</p>
+  <div class="agenda"><div class="agc"><div class="ag"><span class="n">01</span><span class="t">ストーリーと全体像<span class="d">時間割と SV の構成要素</span></span></div><div class="ag"><span class="n">02</span><span class="t">データ構造<span class="d">ER図・テーブル定義・注意点</span></span></div><div class="ag"><span class="n">03</span><span class="t">Step 1 基本の SV<span class="d">主キー・リレーション・メトリクス</span></span></div><div class="ag"><span class="n">04</span><span class="t">Step 2 Semantic SQL<span class="d">3通りの書き方を比較</span></span></div></div><div class="agc"><div class="ag"><span class="n">05</span><span class="t">Step 3 多対多<span class="d">商品 × 販促テーマ</span></span></div><div class="ag"><span class="n">06</span><span class="t">Step 4 Cortex Agent と CoWork<span class="d">AI が書く SQL と定義の伝え方</span></span></div><div class="ag"><span class="n">07</span><span class="t">Step 5 まとめ<span class="d">要素の効き方と本番化チェック</span></span></div><div class="ag"><span class="n">08</span><span class="t">Appendix マテリアライゼーション<span class="d">事前集計で Semantic SQL を高速化（任意）</span></span></div></div></div>
   <span class="pg">3</span>
 </section>
 <section class="slide" id="overview">
   <h2>2. ハンズオンの全体像</h2>
   <p class="lead">メーカーのリテール分析担当として、年末商戦の分析指標を SV に定義し、営業が CoWork で質問できる状態を作ります（約2時間）</p>
-  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>Step</th><th>時間</th><th>内容</th><th>学ぶこと</th></tr></thead><tbody><tr><td>-</td><td>10分</td><td>セットアップ</td><td>GitHub の公開リポジトリからデータを読み込む</td></tr><tr><td>0</td><td>8分</td><td>導入</td><td>SV の構成要素の役割、データの注意点</td></tr><tr><td>1</td><td>25分</td><td>基本の SV</td><td>主キー、リレーションシップ、PRIVATE、派生メトリクス、フィルタ、カスタム指示、Semantic Studio での確認</td></tr><tr><td>2</td><td>12分</td><td>Semantic SQL と通常の SQL</td><td>3通りの書き方、定義のブレ、書けない構文</td></tr><tr><td>3</td><td>15分</td><td>多対多</td><td>二重計上の自動防止、テーマ別合計 ≠ 全体合計</td></tr><tr><td>4</td><td>15分</td><td>マテリアライゼーション</td><td>事前チェック、効果測定、使われない条件、DDL 変更時の注意</td></tr><tr><td>5</td><td>23分</td><td>Cortex Agent と CoWork</td><td>エージェントの SQL、配荷率の食い違いと直し方</td></tr><tr><td>6</td><td>5分</td><td>まとめ</td><td>どの要素が、どの使い方で効くか</td></tr><tr><td>-</td><td>7分</td><td>質疑・予備</td><td>開始前にセットアップを済ませれば 17分。時間不足時は Step 4「効果を測る」と Step 5-5 を省略</td></tr></tbody></table></div>
+  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>Step</th><th>時間</th><th>内容</th><th>学ぶこと</th></tr></thead><tbody><tr><td>-</td><td>10分</td><td>セットアップ</td><td>GitHub の公開リポジトリからデータを読み込む</td></tr><tr><td>0</td><td>8分</td><td>導入</td><td>SV の構成要素の役割、データの注意点</td></tr><tr><td>1</td><td>25分</td><td>基本の SV</td><td>主キー、リレーションシップ、PRIVATE、派生メトリクス、フィルタ、カスタム指示、Semantic Studio での確認</td></tr><tr><td>2</td><td>12分</td><td>Semantic SQL と通常の SQL</td><td>3通りの書き方、定義のブレ、書けない構文</td></tr><tr><td>3</td><td>15分</td><td>多対多</td><td>二重計上の自動防止、テーマ別合計 ≠ 全体合計</td></tr><tr><td>4</td><td>25分</td><td>Cortex Agent と CoWork</td><td>エージェントの SQL、配荷率の食い違いと直し方</td></tr><tr><td>5</td><td>5分</td><td>まとめ</td><td>どの要素が、どの使い方で効くか</td></tr><tr><td>-</td><td>20分</td><td>質疑・予備</td><td>時間があれば Appendix（マテリアライゼーション、15分）。時間不足時は Step 4-5 を省略</td></tr></tbody></table></div>
   <span class="pg">4</span>
 </section>
 <section class="slide" id="components">
   <h2>3. SV の構成要素</h2>
   <p class="lead">SV は「データの意味」を Snowflake のオブジェクトとして定義し、人・BI・AI が同じ定義を共有する仕組みです</p>
-  <div class="diagram"><svg viewBox="0 0 1270 490" role="img" aria-label="SV の構成要素と利用者" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="860" height="440" rx="12" fill="none" stroke="#29B5E8" stroke-width="2" stroke-dasharray="7 5"/><text x="22" y="32" font-size="14" font-weight="700" fill="#11567F">SV_LIQUOR_SALES（LIQUOR_HANDSON.SEMANTIC）</text><rect x="40" y="50" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></g><text x="165" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">論理テーブル＋主キー</text><text x="165" y="146" text-anchor="middle" font-size="14" fill="#262626">1行が何かを決める</text><rect x="330" y="50" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="14.5" width="8" height="6.5" rx="1.5"/><path d="M6.5 9.5v5.25a3 3 0 0 0 3 3h4"/></g><text x="455" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">リレーションシップ</text><text x="455" y="146" text-anchor="middle" font-size="14" fill="#262626">FACT（多）→ DIM（1）</text><rect x="620" y="50" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></g><text x="730" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ディメンション</text><text x="730" y="146" text-anchor="middle" font-size="14" fill="#262626">集計の切り口</text><rect x="40" y="184" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></g><text x="165" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ファクト</text><text x="165" y="280" text-anchor="middle" font-size="14" fill="#262626">行レベルの値・PRIVATE</text><rect x="330" y="184" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></g><text x="455" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">メトリクス</text><text x="455" y="280" text-anchor="middle" font-size="14" fill="#262626">集計の定義</text><rect x="620" y="184" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></g><text x="730" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">派生メトリクス</text><text x="730" y="280" text-anchor="middle" font-size="14" fill="#262626">単価・比率</text><rect x="40" y="318" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17l-6.5 8V19l-4 2v-8.5z"/></g><text x="165" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">フィルタ</text><text x="165" y="414" text-anchor="middle" font-size="14" fill="#262626">よく使う条件に名前を付ける</text><rect x="330" y="318" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 8.5h8M8 12h5"/></g><text x="455" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">説明・シノニム</text><text x="455" y="414" text-anchor="middle" font-size="14" fill="#262626">列の意味・値の例・言い換え</text><rect x="620" y="318" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></g><text x="730" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">カスタム指示・VQR</text><text x="730" y="414" text-anchor="middle" font-size="14" fill="#262626">SQL の作り方の方針・正解例</text><line x1="290" y1="109" x2="316" y2="109" stroke="#29B5E8" stroke-width="3"/><polygon points="326,109 316,102 316,116" fill="#29B5E8"/><line x1="290" y1="243" x2="316" y2="243" stroke="#29B5E8" stroke-width="3"/><polygon points="326,243 316,236 316,250" fill="#29B5E8"/><line x1="580" y1="243" x2="606" y2="243" stroke="#29B5E8" stroke-width="3"/><polygon points="616,243 606,236 606,250" fill="#29B5E8"/><rect x="940" y="70" width="320" height="140" rx="10" fill="#E2F2FA"/><g transform="translate(1083 86) scale(1.4167)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M8.5 9.5L6 12l2.5 2.5M15.5 9.5L18 12l-2.5 2.5M13 8.5l-2 7"/></g><text x="1100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Semantic SQL</text><text x="1100" y="174" text-anchor="middle" font-size="15" fill="#262626">人・BI（Step 2〜4）</text><line x1="874" y1="140" x2="926" y2="140" stroke="#29B5E8" stroke-width="3"/><polygon points="936,140 926,133 926,147" fill="#29B5E8"/><rect x="940" y="250" width="320" height="140" rx="10" fill="#E2F2FA"/><g transform="translate(1083 266) scale(1.4167)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.9 4.9 1.6-4.9 1.6L10 16l-1.6-4.9-4.9-1.6 4.9-1.6z"/><path d="M18 13.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></g><text x="1100" y="330" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Cortex Agent / CoWork</text><text x="1100" y="354" text-anchor="middle" font-size="15" fill="#262626">AI（Step 5）</text><line x1="874" y1="320" x2="926" y2="320" stroke="#29B5E8" stroke-width="3"/><polygon points="936,320 926,313 926,327" fill="#29B5E8"/><text x="635" y="478" text-anchor="middle" font-size="14" font-weight="400" fill="#5B5B5B">多対多（Step 3・Preview）とマテリアライゼーション（Step 4・GA）は、この SV に後から追加します</text></svg></div>
+  <div class="diagram"><svg viewBox="0 0 1270 490" role="img" aria-label="SV の構成要素と利用者" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="860" height="440" rx="12" fill="none" stroke="#29B5E8" stroke-width="2" stroke-dasharray="7 5"/><text x="22" y="32" font-size="14" font-weight="700" fill="#11567F">SV_LIQUOR_SALES（LIQUOR_HANDSON.SEMANTIC）</text><rect x="40" y="50" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></g><text x="165" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">論理テーブル＋主キー</text><text x="165" y="146" text-anchor="middle" font-size="14" fill="#262626">1行が何かを決める</text><rect x="330" y="50" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="14.5" width="8" height="6.5" rx="1.5"/><path d="M6.5 9.5v5.25a3 3 0 0 0 3 3h4"/></g><text x="455" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">リレーションシップ</text><text x="455" y="146" text-anchor="middle" font-size="14" fill="#262626">FACT（多）→ DIM（1）</text><rect x="620" y="50" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 64) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></g><text x="730" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ディメンション</text><text x="730" y="146" text-anchor="middle" font-size="14" fill="#262626">集計の切り口</text><rect x="40" y="184" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></g><text x="165" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">ファクト</text><text x="165" y="280" text-anchor="middle" font-size="14" fill="#262626">行レベルの値・PRIVATE</text><rect x="330" y="184" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></g><text x="455" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">メトリクス</text><text x="455" y="280" text-anchor="middle" font-size="14" fill="#262626">集計の定義</text><rect x="620" y="184" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 198) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></g><text x="730" y="256" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">派生メトリクス</text><text x="730" y="280" text-anchor="middle" font-size="14" fill="#262626">単価・比率</text><rect x="40" y="318" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(149 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h17l-6.5 8V19l-4 2v-8.5z"/></g><text x="165" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">フィルタ</text><text x="165" y="414" text-anchor="middle" font-size="14" fill="#262626">よく使う条件に名前を付ける</text><rect x="330" y="318" width="250" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(439 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 8.5h8M8 12h5"/></g><text x="455" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">説明・シノニム</text><text x="455" y="414" text-anchor="middle" font-size="14" fill="#262626">列の意味・値の例・言い換え</text><rect x="620" y="318" width="220" height="118" rx="10" fill="#E2F2FA"/><g transform="translate(714 332) scale(1.3333)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></g><text x="730" y="390" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">カスタム指示・VQR</text><text x="730" y="414" text-anchor="middle" font-size="14" fill="#262626">SQL の作り方の方針・正解例</text><line x1="290" y1="109" x2="316" y2="109" stroke="#29B5E8" stroke-width="3"/><polygon points="326,109 316,102 316,116" fill="#29B5E8"/><line x1="290" y1="243" x2="316" y2="243" stroke="#29B5E8" stroke-width="3"/><polygon points="326,243 316,236 316,250" fill="#29B5E8"/><line x1="580" y1="243" x2="606" y2="243" stroke="#29B5E8" stroke-width="3"/><polygon points="616,243 606,236 606,250" fill="#29B5E8"/><rect x="940" y="70" width="320" height="140" rx="10" fill="#E2F2FA"/><g transform="translate(1083 86) scale(1.4167)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M8.5 9.5L6 12l2.5 2.5M15.5 9.5L18 12l-2.5 2.5M13 8.5l-2 7"/></g><text x="1100" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Semantic SQL</text><text x="1100" y="174" text-anchor="middle" font-size="15" fill="#262626">人・BI（Step 2〜3・Appendix）</text><line x1="874" y1="140" x2="926" y2="140" stroke="#29B5E8" stroke-width="3"/><polygon points="936,140 926,133 926,147" fill="#29B5E8"/><rect x="940" y="250" width="320" height="140" rx="10" fill="#E2F2FA"/><g transform="translate(1083 266) scale(1.4167)" fill="none" stroke="#11567F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l1.6 4.9 4.9 1.6-4.9 1.6L10 16l-1.6-4.9-4.9-1.6 4.9-1.6z"/><path d="M18 13.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></g><text x="1100" y="330" text-anchor="middle" font-size="20" font-weight="700" fill="#11567F">Cortex Agent / CoWork</text><text x="1100" y="354" text-anchor="middle" font-size="15" fill="#262626">AI（Step 4）</text><line x1="874" y1="320" x2="926" y2="320" stroke="#29B5E8" stroke-width="3"/><polygon points="936,320 926,313 926,327" fill="#29B5E8"/><text x="635" y="478" text-anchor="middle" font-size="14" font-weight="400" fill="#5B5B5B">多対多（Step 3・Preview）は、この SV に後から追加します。マテリアライゼーション（GA）は Appendix で扱います</text></svg></div>
   <span class="pg">5</span>
 </section>
 <section class="slide" id="comp-list">
   <h2>3-1. 構成要素の一覧</h2>
   <p class="lead">データ構造・計算の定義・AI 向けの情報の3種類があり、それぞれ DDL の句に対応します</p>
-  <div style="overflow-x:auto;"><table class="t3"><colgroup><col style="width:8%"><col style="width:21%"><col style="width:27%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>種類</th><th>要素</th><th>役割</th><th>DDL の書き方</th><th>ハンズオンの例</th></tr></thead><tbody><tr><td class="ae" rowspan="2">データ構造</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg>論理テーブル・主キー</td><td>物理テーブルに名前を付け、1行が何かを決める</td><td><code>TABLES (… PRIMARY KEY)</code></td><td>sales（1行 = 発注明細）</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="14.5" width="8" height="6.5" rx="1.5"/><path d="M6.5 9.5v5.25a3 3 0 0 0 3 3h4"/></svg>リレーションシップ</td><td>結合のキー。主キーから多対1の向きを判定する</td><td><code>RELATIONSHIPS</code></td><td><code>sales (STORE_NO) REFERENCES stores</code></td></tr><tr class="grp"><td class="ae" rowspan="5">計算の定義</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>ディメンション</td><td>集計をまとめる切り口（誰・何・どこ・いつ）</td><td><code>DIMENSIONS</code></td><td>業態、大分類、年度、発注日</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>ファクト</td><td>行レベルの数値。メトリクスの材料になる</td><td><code>FACTS</code></td><td>販売金額、仕入金額（PRIVATE）</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></svg>メトリクス</td><td>複数の行を集計した指標</td><td><code>METRICS</code>（表名あり）</td><td>販売金額合計、配荷店舗数</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>派生メトリクス</td><td>メトリクス同士の計算。SV 全体に属する</td><td><code>METRICS</code>（表名なし）</td><td>平均単価、店舗あたり販売金額</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17l-6.5 8V19l-4 2v-8.5z"/></svg>フィルタ</td><td>よく使う条件に付けた名前（BOOLEAN）</td><td><code>LABELS = (FILTER)</code></td><td>返品を除く、日本ブランド</td></tr><tr class="grp"><td class="ae" rowspan="3">AI 向けの情報</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 8.5h8M8 12h5"/></svg>説明・サンプル値・シノニム</td><td>列の意味、値の例、社内での言い換え</td><td><code>COMMENT</code> / <code>SAMPLE_VALUES</code> / <code>WITH SYNONYMS</code></td><td>年度の定義、業態の値の一覧</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>カスタム指示</td><td>SQL 生成と質問分類の方針</td><td><code>AI_SQL_GENERATION</code> など</td><td>USD・年度・3Q の扱い</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>VQR（検証済みクエリ）</td><td>質問と正解 SQL の組</td><td><code>AI_VERIFIED_QUERIES</code></td><td>メーカー別の配荷率（Step 5）</td></tr></tbody></table></div>
+  <div style="overflow-x:auto;"><table class="t3"><colgroup><col style="width:8%"><col style="width:21%"><col style="width:27%"><col style="width:22%"><col style="width:22%"></colgroup><thead><tr><th>種類</th><th>要素</th><th>役割</th><th>DDL の書き方</th><th>ハンズオンの例</th></tr></thead><tbody><tr><td class="ae" rowspan="2">データ構造</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg>論理テーブル・主キー</td><td>物理テーブルに名前を付け、1行が何かを決める</td><td><code>TABLES (… PRIMARY KEY)</code></td><td>sales（1行 = 発注明細）</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="8" height="6.5" rx="1.5"/><rect x="13.5" y="14.5" width="8" height="6.5" rx="1.5"/><path d="M6.5 9.5v5.25a3 3 0 0 0 3 3h4"/></svg>リレーションシップ</td><td>結合のキー。主キーから多対1の向きを判定する</td><td><code>RELATIONSHIPS</code></td><td><code>sales (STORE_NO) REFERENCES stores</code></td></tr><tr class="grp"><td class="ae" rowspan="5">計算の定義</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>ディメンション</td><td>集計をまとめる切り口（誰・何・どこ・いつ）</td><td><code>DIMENSIONS</code></td><td>業態、大分類、年度、発注日</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></svg>ファクト</td><td>行レベルの数値。メトリクスの材料になる</td><td><code>FACTS</code></td><td>販売金額、仕入金額（PRIVATE）</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></svg>メトリクス</td><td>複数の行を集計した指標</td><td><code>METRICS</code>（表名あり）</td><td>販売金額合計、配荷店舗数</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>派生メトリクス</td><td>メトリクス同士の計算。SV 全体に属する</td><td><code>METRICS</code>（表名なし）</td><td>平均単価、店舗あたり販売金額</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17l-6.5 8V19l-4 2v-8.5z"/></svg>フィルタ</td><td>よく使う条件に付けた名前（BOOLEAN）</td><td><code>LABELS = (FILTER)</code></td><td>返品を除く、日本ブランド</td></tr><tr class="grp"><td class="ae" rowspan="3">AI 向けの情報</td><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11.5H9.5L4 20.5z"/><path d="M8 8.5h8M8 12h5"/></svg>説明・サンプル値・シノニム</td><td>列の意味、値の例、社内での言い換え</td><td><code>COMMENT</code> / <code>SAMPLE_VALUES</code> / <code>WITH SYNONYMS</code></td><td>年度の定義、業態の値の一覧</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>カスタム指示</td><td>SQL 生成と質問分類の方針</td><td><code>AI_SQL_GENERATION</code> など</td><td>USD・年度・3Q の扱い</td></tr><tr><td class="nm"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>VQR（検証済みクエリ）</td><td>質問と正解 SQL の組</td><td><code>AI_VERIFIED_QUERIES</code></td><td>メーカー別の配荷率（Step 4）</td></tr></tbody></table></div>
   <p class="note">フィルタは自動では適用されず、WHERE で名前を指定したときに効く。シノニムは社内用語・略語に限って手で付ける（自動生成すると品質が下がることがある）。AI の精度に最も効くのは説明（COMMENT）</p>
   <span class="pg">6</span>
 </section>
@@ -979,7 +1086,7 @@ td.ae{color:var(--ink2)}
   <h2>3-5. 派生メトリクス：メトリクス同士を組み合わせる</h2>
   <p class="lead">表名を付けずに定義したメトリクスは SV 全体に属し、別の表のメトリクスとも組み合わせられます</p>
   <div class="el3"><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 16v-4M12.5 16V8M16.5 16v-6"/></svg><h3>通常のメトリクス</h3><p>特定の論理テーブルに属する</p><p>その表の行を集計する</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3" width="7" height="6" rx="1.5"/><rect x="14.5" y="3" width="7" height="6" rx="1.5"/><rect x="8.5" y="15" width="7" height="6" rx="1.5"/><path d="M6 9v1.5a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9M12 12.5V15"/></svg><h3>派生メトリクス</h3><p>メトリクス同士を計算する</p><p>SV 全体に属する</p></div><div><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg><h3>できること</h3><p>比率・差・合計を定義できる</p><p>別の表のメトリクスも組み合わせられる</p></div></div>
-  <div class="el2"><div class="ex"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v.5h5V16c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>具体例：平均単価と店舗あたり販売金額</h3><p>avg_bottle_price = 販売金額 ÷ 本数、sales_per_store = 販売金額 ÷ 配荷店舗数 と定義しています。</p><p>割り算を毎回組み立てると、分母や分子がずれます。リキュールの平均単価は、単価の列を AVG すると 24.41 USD、販売金額 ÷ 本数では 8.73 USD です（Step 2 で確認）。</p></div><div class="warn"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.01"/></svg>注意：参照できる範囲が限られる</h3><p>派生メトリクスを式に使えるのは、別の派生メトリクスだけです。通常のメトリクス・ファクト・ディメンションからは参照できません。</p><p>エージェントには model_level_metrics として渡ります（Step 5 で確認）。</p></div></div>
+  <div class="el2"><div class="ex"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v.5h5V16c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>具体例：平均単価と店舗あたり販売金額</h3><p>avg_bottle_price = 販売金額 ÷ 本数、sales_per_store = 販売金額 ÷ 配荷店舗数 と定義しています。</p><p>割り算を毎回組み立てると、分母や分子がずれます。リキュールの平均単価は、単価の列を AVG すると 24.41 USD、販売金額 ÷ 本数では 8.73 USD です（Step 2 で確認）。</p></div><div class="warn"><h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.01"/></svg>注意：参照できる範囲が限られる</h3><p>派生メトリクスを式に使えるのは、別の派生メトリクスだけです。通常のメトリクス・ファクト・ディメンションからは参照できません。</p><p>エージェントには model_level_metrics として渡ります（Step 4 で確認）。</p></div></div>
   <div class="sv-code"><p class="cap">書き方：METRICS 句に表名を付けずに書く（sql/01_sv_basic.sql から抜粋。COMMENT は省略）</p><pre>METRICS (
   sales.total_sales   AS SUM(sales.sales_amount),                       <span class="c">-- 通常のメトリクス</span>
   sales.total_bottles AS SUM(sales.sales_bottles),
@@ -1090,14 +1197,14 @@ SELECT * FROM SEMANTIC_VIEW(sv METRICS avg_bottle_price);</pre></div>
   <p class="sqlref">SQL: <code>sql/01_sv_basic.sql</code>　確認 6（画面操作）</p>
   <h2>18. Step 1　Semantic Studio で確認する</h2>
   <p class="lead">SQL で作った SV を Snowsight で開くと、定義が YAML で表示されます。ここでは見るだけで、Deploy はしません</p>
-  <div class="grid" style="grid-template-columns:5fr 7fr;"><div class="card blue"><h3>開き方と注意</h3><ul><li><b>AI &amp; ML » Cortex Analyst</b><ul><li>一覧から SV_LIQUOR_SALES を選ぶ。Workspaces の CoCo に「開いて」と頼んでもよい</li></ul></li><li><b>.sv.yaml として開く</b><ul><li>cortex-project.yaml も自動で作られるが、触らなくてよい</li></ul></li><li><b>Deploy は押さない</b><ul><li>SV が YAML の内容で置き換わる。Step 4 以降はマテリアライゼーションが消えるおそれ（未検証）</li></ul></li><li><b>画面が使えないとき</b><ul><li><code>SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW</code> で同じ点を確認する</li></ul></li></ul></div><div class="card"><h3>DDL と YAML の対応</h3><div style="overflow-x:auto;"><table class="t1"><thead><tr><th>DDL で書いたもの</th><th>YAML での表現</th></tr></thead><tbody><tr><td><code>TABLES</code> / <code>PRIMARY KEY</code></td><td><code>tables</code> / <code>primary_key</code></td></tr><tr><td><code>RELATIONSHIPS</code></td><td><code>relationships</code></td></tr><tr><td><code>PRIVATE</code></td><td><code>access_modifier: private_access</code></td></tr><tr><td><code>LABELS = (FILTER)</code></td><td><code>labels: [filter]</code></td></tr><tr><td><code>SAMPLE_VALUES</code> / <code>IS_ENUM</code></td><td><code>sample_values</code> / <code>is_enum: true</code></td></tr><tr><td><code>WITH SYNONYMS</code></td><td><code>synonyms</code></td></tr><tr><td>派生メトリクス</td><td>トップレベルの <code>metrics</code></td></tr><tr><td><code>AI_SQL_GENERATION</code><br><code>AI_QUESTION_CATEGORIZATION</code></td><td><code>module_custom_instructions</code> の<br><code>sql_generation</code> / <code>question_categorization</code></td></tr></tbody></table></div><p class="note">メニュー名はドキュメント（2026-12-01 時点）、YAML のキーは検証環境での実行結果に基づく</p></div></div>
+  <div class="grid" style="grid-template-columns:5fr 7fr;"><div class="card blue"><h3>開き方と注意</h3><ul><li><b>AI &amp; ML » Cortex Analyst</b><ul><li>一覧から SV_LIQUOR_SALES を選ぶ。Workspaces の CoCo に「開いて」と頼んでもよい</li></ul></li><li><b>.sv.yaml として開く</b><ul><li>cortex-project.yaml も自動で作られるが、触らなくてよい</li></ul></li><li><b>Deploy は押さない</b><ul><li>SV が YAML の内容で置き換わる。Appendix のマテリアライゼーションを作った後は、それも消えるおそれ（未検証）</li></ul></li><li><b>画面が使えないとき</b><ul><li><code>SYSTEM$READ_YAML_FROM_SEMANTIC_VIEW</code> で同じ点を確認する</li></ul></li></ul></div><div class="card"><h3>DDL と YAML の対応</h3><div style="overflow-x:auto;"><table class="t1"><thead><tr><th>DDL で書いたもの</th><th>YAML での表現</th></tr></thead><tbody><tr><td><code>TABLES</code> / <code>PRIMARY KEY</code></td><td><code>tables</code> / <code>primary_key</code></td></tr><tr><td><code>RELATIONSHIPS</code></td><td><code>relationships</code></td></tr><tr><td><code>PRIVATE</code></td><td><code>access_modifier: private_access</code></td></tr><tr><td><code>LABELS = (FILTER)</code></td><td><code>labels: [filter]</code></td></tr><tr><td><code>SAMPLE_VALUES</code> / <code>IS_ENUM</code></td><td><code>sample_values</code> / <code>is_enum: true</code></td></tr><tr><td><code>WITH SYNONYMS</code></td><td><code>synonyms</code></td></tr><tr><td>派生メトリクス</td><td>トップレベルの <code>metrics</code></td></tr><tr><td><code>AI_SQL_GENERATION</code><br><code>AI_QUESTION_CATEGORIZATION</code></td><td><code>module_custom_instructions</code> の<br><code>sql_generation</code> / <code>question_categorization</code></td></tr></tbody></table></div><p class="note">メニュー名はドキュメント（2026-12-01 時点）、YAML のキーは検証環境での実行結果に基づく</p></div></div>
   <span class="pg">26</span>
 </section>
 <section class="slide" id="step2">
   <p class="sqlref">SQL: <code>sql/02_semantic_sql_vs_sql.sql</code>　(A)〜(C)、3通りの結果が完全に一致することを確かめる</p>
   <h2>19. Step 2　Semantic SQL と通常の SQL</h2>
   <p class="lead">同じ問い「3Q の大分類別の販売金額・配荷店舗数・平均単価」を3通りで書き、結果は一致します（MINUS で0行）</p>
-  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>観点</th><th>(A) 通常の SQL</th><th>(B) SEMANTIC_VIEW() 句</th><th>(C) SV への標準 SQL</th></tr></thead><tbody><tr><td>JOIN と指標の定義</td><td>毎回自分で書く（ブレる）</td><td>SV の定義を使う</td><td>SV の定義を使う</td></tr><tr><td>重複計上の防止</td><td>自分で対処</td><td>自動</td><td>自動</td></tr><tr><td>マテリアライゼーション</td><td>使われない</td><td>自動で使われる</td><td>自動で使われる</td></tr><tr><td>柔軟性</td><td>最大</td><td>結果を CTE・ウィンドウ関数と組み合わせ可</td><td>ウィンドウ関数・JOIN は不可。HAVING は可</td></tr><tr><td>必要な権限</td><td>ベーステーブルの SELECT</td><td>SV の SELECT のみ</td><td>SV の SELECT のみ</td></tr></tbody></table></div><p class="note">(B) と (C) を合わせて Semantic SQL と呼ぶ。1位はウイスキー 39,054,988.28 USD / 2,085店 / 21.03 USD。3通りの突き合わせは 11 / 11 / 11 行、差分 0 / 0</p>
+  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>観点</th><th>(A) 通常の SQL</th><th>(B) SEMANTIC_VIEW() 句</th><th>(C) SV への標準 SQL</th></tr></thead><tbody><tr><td>JOIN と指標の定義</td><td>毎回自分で書く（ブレる）</td><td>SV の定義を使う</td><td>SV の定義を使う</td></tr><tr><td>重複計上の防止</td><td>自分で対処</td><td>自動</td><td>自動</td></tr><tr><td>柔軟性</td><td>最大</td><td>結果を CTE・ウィンドウ関数と組み合わせ可</td><td>ウィンドウ関数・JOIN は不可。HAVING は可</td></tr><tr><td>必要な権限</td><td>ベーステーブルの SELECT</td><td>SV の SELECT のみ</td><td>SV の SELECT のみ</td></tr></tbody></table></div><p class="note">(B) と (C) を合わせて Semantic SQL と呼ぶ。1位はウイスキー 39,054,988.28 USD / 2,085店 / 21.03 USD。3通りの突き合わせは 11 / 11 / 11 行、差分 0 / 0</p>
   <span class="pg">27</span>
 </section>
 <section class="slide" id="step2-pitfall">
@@ -1258,50 +1365,48 @@ SELECT * FROM SEMANTIC_VIEW(sv METRICS avg_bottle_price);</pre></div>
   <span class="pg">31</span>
 </section>
 <section class="slide" id="step4">
-  <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)</p>
-  <h2>23. Step 4　マテリアライゼーション：使われる条件</h2>
-  <p class="lead">年月 × 大分類 × 業態で事前集計し、作成前後にチェック関数で「使われるか」を確かめます（GA）</p>
-  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>チェック</th><th>結果</th><th>理由</th></tr></thead><tbody><tr><td>(a) 大分類だけに再集計</td><td>ELIGIBLE</td><td>SUM は粗い粒度に再集計できる</td></tr><tr><td>(b) 配荷店舗数を大分類に再集計</td><td>NON_REAGGREGATABLE_METRIC</td><td>COUNT(DISTINCT) は再集計できない</td></tr><tr><td>(c) メーカー別</td><td>MISSING_DIMENSION</td><td>vendor_name を物理化していない</td></tr><tr><td>(e) 年末商戦を fiscal_quarter = '3Q' で絞る</td><td>FILTER_NOT_COVERED</td><td>fiscal_quarter を物理化していない</td></tr><tr><td>(f) 同じ期間を year_month BETWEEN で絞る</td><td>ELIGIBLE</td><td>物理化した列で絞れば使える</td></tr><tr><td>(g) 標準 SQL</td><td>ELIGIBLE</td><td>標準 SQL にも効く</td></tr><tr><td>(h) 派生メトリクス avg_bottle_price</td><td>MISSING_METRIC</td><td>派生メトリクスは物理化できない</td></tr></tbody></table></div>
+  <p class="sqlref">SQL: <code>sql/04_agent_cowork.sql</code>　4-1・4-2</p>
+  <h2>23. Step 4　Cortex Agent が SV を使う流れ</h2>
+  <p class="lead">エージェントは SV の定義を参考に、物理テーブルに対する通常の SQL を書いて実行します</p>
+  <div class="diagram"><svg viewBox="0 0 1270 270" role="img" aria-label="Cortex Agent の処理の流れ" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="50" width="220" height="100" rx="10" fill="#E2F2FA"/><text x="110.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">質問</text><text x="110.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">CoWork / DATA_AGENT_RUN</text><rect x="262" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="377.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">Cortex Agent</text><text x="377.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">orchestration: auto</text><rect x="534" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="649.0" y="96.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">Cortex Analyst ツール</text><text x="649.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">SV の定義を読み込む</text><rect x="806" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="911.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">SQL 生成</text><text x="911.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">論理名（__sales 等）</text><rect x="1058" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="1163.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">実行</text><text x="1163.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">物理テーブルの SQL</text><line x1="220" y1="100" x2="248.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="258,100 248.0,93.0 248.0,107.0" fill="#29B5E8"/><line x1="492" y1="100" x2="520.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="530,100 520.0,93.0 520.0,107.0" fill="#29B5E8"/><line x1="764" y1="100" x2="792.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="802,100 792.0,93.0 792.0,107.0" fill="#29B5E8"/><line x1="1016" y1="100" x2="1044.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="1054,100 1044.0,93.0 1044.0,107.0" fill="#29B5E8"/><rect x="0" y="190" width="1268" height="64" rx="10" fill="#EEF2F5"/><text x="634" y="228" text-anchor="middle" font-size="16" font-weight="400" fill="#262626">SEMANTIC_VIEW() 句は実行できず（SQL_ARBITRARY_BLOCKED）、物理テーブルに対する通常の SQL で答える</text></svg></div><p class="note">LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT。ツール名 Liquor_Sales_Analyst と tool_resources のキーは完全一致させる。期待値：ウイスキー 39,054,988.28 USD / 2,085店</p>
   <span class="pg">32</span>
 </section>
-<section class="slide" id="step4-effect">
-  <p class="sqlref">SQL: <code>sql/04_sv_materialization.sql</code>　効果を測る・SV の定義を変更するとき</p>
-  <h2>24. Step 4　効果と、定義を変えるときの注意</h2>
-  <p class="lead">スキャン量は約 1/2,200。一方で SV の作り直し方によっては、マテリアライゼーションが消えます</p>
-  <div class="grid"><div class="card good"><h3>効果</h3><ul><li><b>スキャン量</b><ul><li><span class="kpi"><s>41,848,320 B</s> → <b>18,944 B</b></span></li></ul></li><li><b>実行計画</b><ul><li>TableScan MAT_MONTH_CATEGORY_FORMAT</li></ul></li><li><b>状態</b><ul><li>ACTIVE、FULL リフレッシュ約3秒。所要時間はばらつくためスキャン量で評価</li></ul></li></ul></div><div class="card bad"><h3>DDL 変更時の注意</h3><ul><li><b>CREATE OR REPLACE</b><ul><li>マテリアライゼーションがすべて消える</li></ul></li><li><b>CREATE OR ALTER で MAX_STALENESS なし</b><ul><li>エラー。ただし部分的に反映されることがある</li></ul></li><li><b>使用中のメトリクスの式を変える</b><ul><li>すぐ使われなくなり、次のリフレッシュで SUSPENDED</li></ul></li></ul></div></div>
+<section class="slide" id="step4-fix">
+  <p class="sqlref">SQL: <code>sql/04_agent_cowork.sql</code>　4-3・4-4</p>
+  <h2>24. Step 4　配荷率の食い違いと直し方</h2>
+  <p class="lead">SV にない指標はエージェントが式を決めます。社内定義は、カスタム指示と VQR で伝えます</p>
+  <div class="grid"><div class="card bad"><h3>修正前（4-3）</h3><ul><li><b>分母を「3Q に発注があった店舗」と解釈</b><ul><li>2,094 店で割り、ディアジオ・アメリカズ 96.8%</li></ul></li><li><b>SQL としては正しいが社内定義と違う</b><ul><li>分母は期間・カテゴリで絞らない年間の全店舗</li></ul></li></ul></div><div class="card good"><h3>修正後（4-4）</h3><ul><li><b>AI_SQL_GENERATION に定義を追加</b><ul><li>配荷率の分母、シェア、品揃え数、テーマの二重計上</li></ul></li><li><b>VQR「メーカー別の配荷率は？」を1件追加</b><ul><li>90.4%（2,027 ÷ 2,243）で正解の SQL と一致</li></ul></li></ul></div></div><p class="note">正解は SEMANTIC_VIEW() の結果を CTE にして外側の SQL で割る（90.37%）。SV の変更は CREATE OR ALTER で行う</p>
   <span class="pg">33</span>
 </section>
-<section class="slide" id="step5">
-  <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-1・5-2</p>
-  <h2>25. Step 5　Cortex Agent が SV を使う流れ</h2>
-  <p class="lead">エージェントは SV の定義を参考に、物理テーブルに対する通常の SQL を書いて実行します</p>
-  <div class="diagram"><svg viewBox="0 0 1270 270" role="img" aria-label="Cortex Agent の処理の流れ" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="50" width="220" height="100" rx="10" fill="#E2F2FA"/><text x="110.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">質問</text><text x="110.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">CoWork / DATA_AGENT_RUN</text><rect x="262" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="377.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">Cortex Agent</text><text x="377.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">orchestration: auto</text><rect x="534" y="50" width="230" height="100" rx="10" fill="#E2F2FA"/><text x="649.0" y="96.0" text-anchor="middle" font-size="17" font-weight="700" fill="#11567F">Cortex Analyst ツール</text><text x="649.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">SV の定義を読み込む</text><rect x="806" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="911.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">SQL 生成</text><text x="911.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">論理名（__sales 等）</text><rect x="1058" y="50" width="210" height="100" rx="10" fill="#E2F2FA"/><text x="1163.0" y="96.0" text-anchor="middle" font-size="18" font-weight="700" fill="#11567F">実行</text><text x="1163.0" y="118.0" text-anchor="middle" font-size="14" fill="#262626">物理テーブルの SQL</text><line x1="220" y1="100" x2="248.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="258,100 248.0,93.0 248.0,107.0" fill="#29B5E8"/><line x1="492" y1="100" x2="520.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="530,100 520.0,93.0 520.0,107.0" fill="#29B5E8"/><line x1="764" y1="100" x2="792.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="802,100 792.0,93.0 792.0,107.0" fill="#29B5E8"/><line x1="1016" y1="100" x2="1044.0" y2="100.0" stroke="#29B5E8" stroke-width="3"/><polygon points="1054,100 1044.0,93.0 1044.0,107.0" fill="#29B5E8"/><rect x="0" y="190" width="1268" height="64" rx="10" fill="#EEF2F5"/><text x="634" y="228" text-anchor="middle" font-size="16" font-weight="400" fill="#262626">SEMANTIC_VIEW() 句は実行できず（SQL_ARBITRARY_BLOCKED）、マテリアライゼーションも使われない</text></svg></div><p class="note">LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT。ツール名 Liquor_Sales_Analyst と tool_resources のキーは完全一致させる。期待値：ウイスキー 39,054,988.28 USD / 2,085店</p>
+<section class="slide" id="summary">
+  <h2>25. まとめ：どの要素が、どの使い方で効くか</h2>
+  <p class="lead">Semantic SQL は定義どおりに計算し、AI は定義を参考に SQL を書きます。AI の精度は SV の説明と指示で決まります</p>
+  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>要素</th><th>Semantic SQL（人・BI）</th><th>Cortex Agent / CoWork</th></tr></thead><tbody><tr><td>主キー・リレーションシップ</td><td>自動 JOIN</td><td>JOIN の経路として使う</td></tr><tr><td>メトリクス・派生メトリクス</td><td>定義どおりに計算</td><td>定義を参考に SQL を書く</td></tr><tr><td>COMMENT・SAMPLE_VALUES</td><td>-</td><td>精度に最も効く</td></tr><tr><td>SV のメトリクスにできない指標（配荷率）</td><td>結果を外側の SQL で計算</td><td>カスタム指示と VQR で定義を伝える</td></tr><tr><td>多対多</td><td>自動で重複除去</td><td>SQL 次第 → カスタム指示で注意を伝える</td></tr><tr><td>PRIVATE</td><td>参照できない</td><td>定義は渡る（セキュリティ機能ではない）</td></tr></tbody></table></div>
   <span class="pg">34</span>
 </section>
-<section class="slide" id="step5-fix">
-  <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-3・5-4</p>
-  <h2>26. Step 5　配荷率の食い違いと直し方</h2>
-  <p class="lead">SV にない指標はエージェントが式を決めます。社内定義は、カスタム指示と VQR で伝えます</p>
-  <div class="grid"><div class="card bad"><h3>修正前（5-3）</h3><ul><li><b>分母を「3Q に発注があった店舗」と解釈</b><ul><li>2,094 店で割り、ディアジオ・アメリカズ 96.8%</li></ul></li><li><b>SQL としては正しいが社内定義と違う</b><ul><li>分母は期間・カテゴリで絞らない年間の全店舗</li></ul></li></ul></div><div class="card good"><h3>修正後（5-4）</h3><ul><li><b>AI_SQL_GENERATION に定義を追加</b><ul><li>配荷率の分母、シェア、品揃え数、テーマの二重計上</li></ul></li><li><b>VQR「メーカー別の配荷率は？」を1件追加</b><ul><li>90.4%（2,027 ÷ 2,243）で正解の SQL と一致</li></ul></li></ul></div></div><p class="note">正解は SEMANTIC_VIEW() の結果を CTE にして外側の SQL で割る（90.37%）。CREATE OR ALTER（MAX_STALENESS 付き）なのでマテリアライゼーションは ACTIVE のまま</p>
+<section class="slide" id="checklist">
+  <h2>26. 本番化チェックリスト</h2>
+  <p class="lead">ハンズオンで確かめたことを、本番の SV に持ち込むための確認項目です</p>
+  <div class="grid"><div class="card blue"><h3>定義の品質</h3><ul><li><b>すべてのテーブルと列に説明</b><ul><li>社内用語・略語の意味も書く</li></ul></li><li><b>間違えやすい指標をメトリクスに</b><ul><li>COUNT DISTINCT、比率、よく使う条件はフィルタに</li></ul></li><li><b>メトリクスにできない指標の定義</b><ul><li>配荷率・シェアはカスタム指示か VQR で伝える</li></ul></li></ul></div><div class="card blue"><h3>AI と運用</h3><ul><li><b>カスタム指示を用途で分ける</b><ul><li>SQL 生成用と質問分類用を混ぜない</li></ul></li><li><b>VQR と評価セット</b><ul><li>よく聞かれる質問に VQR。10問程度の評価セットを SV の変更のたびに流し、SV の値と照合</li></ul></li><li><b>多対多は AI にも注意を伝える</b><ul><li>エージェントには多対1として渡る。テーマ別の合計を足さない・二重に数えないとカスタム指示に書く</li></ul></li></ul></div></div>
   <span class="pg">35</span>
 </section>
-<section class="slide" id="step5-info">
-  <p class="sqlref">SQL: <code>sql/05_agent_cowork.sql</code>　5-2〜5-5 の応答（Liquor_Sales_Analyst ツールの結果）</p>
-  <h2>27. エージェントに渡る SV の情報</h2>
-  <p class="lead">検証環境で応答を確認した結果です。PRIVATE はクエリで隠すだけで、セキュリティ機能ではありません</p>
-  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>SV の要素</th><th>エージェントに渡るか</th></tr></thead><tbody><tr><td>テーブル・列の説明、SAMPLE_VALUES</td><td>渡る</td></tr><tr><td>メトリクスの式・説明・シノニム、派生メトリクス</td><td>渡る（派生は model_level_metrics）</td></tr><tr><td>リレーションシップ</td><td>渡る。多対多も many_to_one として渡る → 重複除去は SQL 次第</td></tr><tr><td>フィルタ</td><td>通常のファクト・ディメンションとして渡る（FILTER ラベルは渡らない）</td></tr><tr><td>PRIVATE のファクト</td><td>渡る</td></tr><tr><td>テーブルのシノニム</td><td>今回の応答には含まれていなかった</td></tr><tr><td>カスタム指示、VQR</td><td>渡る</td></tr><tr><td>マテリアライゼーション</td><td>使われない</td></tr></tbody></table></div>
+<section class="slide cover divider" id="appendix">
+  <div class="dv-wrap"><p class="dv-title"><span class="l1">Appendix</span><span class="l2">マテリアライゼーション</span></p><p class="dv-sub">事前集計で Semantic SQL を高速化する（任意・約15分）<br>SQL: <code>sql/90_appendix_sv_materialization.sql</code></p></div>
+  <p class="cv-copy">&copy; 2026 Snowflake Inc. All Rights Reserved</p>
   <span class="pg">36</span>
 </section>
-<section class="slide" id="summary">
-  <h2>28. まとめ：どの要素が、どの使い方で効くか</h2>
-  <p class="lead">Semantic SQL は定義どおりに計算し、AI は定義を参考に SQL を書きます。AI の精度は SV の説明と指示で決まります</p>
-  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>要素</th><th>Semantic SQL（人・BI）</th><th>Cortex Agent / CoWork</th></tr></thead><tbody><tr><td>主キー・リレーションシップ</td><td>自動 JOIN</td><td>JOIN の経路として使う</td></tr><tr><td>メトリクス・派生メトリクス</td><td>定義どおりに計算</td><td>定義を参考に SQL を書く</td></tr><tr><td>COMMENT・SAMPLE_VALUES</td><td>-</td><td>精度に最も効く</td></tr><tr><td>SV のメトリクスにできない指標（配荷率）</td><td>結果を外側の SQL で計算</td><td>カスタム指示と VQR で定義を伝える</td></tr><tr><td>多対多</td><td>自動で重複除去</td><td>SQL 次第 → カスタム指示で注意を伝える</td></tr><tr><td>マテリアライゼーション</td><td>自動で使われる</td><td>使われない</td></tr></tbody></table></div>
+<section class="slide" id="apx-mat">
+  <p class="sqlref">SQL: <code>sql/90_appendix_sv_materialization.sql</code>　作る前に確かめる (a)〜(c)・作った後に確かめる (d)〜(h)</p>
+  <h2>A-1. マテリアライゼーション：使われる条件</h2>
+  <p class="lead">年月 × 大分類 × 業態で事前集計し、作成前後にチェック関数で「使われるか」を確かめます（GA）</p>
+  <div style="overflow-x:auto;"><table class="t1"><thead><tr><th>チェック</th><th>結果</th><th>理由</th></tr></thead><tbody><tr><td>(a) 大分類だけに再集計</td><td>ELIGIBLE</td><td>SUM は粗い粒度に再集計できる</td></tr><tr><td>(b) 配荷店舗数を大分類に再集計</td><td>NON_REAGGREGATABLE_METRIC</td><td>COUNT(DISTINCT) は再集計できない</td></tr><tr><td>(c) メーカー別</td><td>MISSING_DIMENSION</td><td>vendor_name を物理化していない</td></tr><tr><td>(e) 年末商戦を fiscal_quarter = '3Q' で絞る</td><td>FILTER_NOT_COVERED</td><td>fiscal_quarter を物理化していない</td></tr><tr><td>(f) 同じ期間を year_month BETWEEN で絞る</td><td>ELIGIBLE</td><td>物理化した列で絞れば使える</td></tr><tr><td>(g) 標準 SQL</td><td>ELIGIBLE</td><td>標準 SQL にも効く</td></tr><tr><td>(h) 派生メトリクス avg_bottle_price</td><td>MISSING_METRIC</td><td>派生メトリクスは物理化できない</td></tr></tbody></table></div><p class="note">Semantic SQL（SEMANTIC_VIEW() 句・SV への標準 SQL）でだけ自動で使われる。通常の SQL と Cortex Agent / CoWork（物理テーブルの SQL を実行する）では使われない</p>
   <span class="pg">37</span>
 </section>
-<section class="slide" id="checklist">
-  <h2>29. 本番化チェックリスト</h2>
-  <p class="lead">ハンズオンで確かめたことを、本番の SV に持ち込むための確認項目です</p>
-  <div class="grid"><div class="card blue"><h3>定義の品質</h3><ul><li><b>すべてのテーブルと列に説明</b><ul><li>社内用語・略語の意味も書く</li></ul></li><li><b>間違えやすい指標をメトリクスに</b><ul><li>COUNT DISTINCT、比率、よく使う条件はフィルタに</li></ul></li><li><b>メトリクスにできない指標の定義</b><ul><li>配荷率・シェアはカスタム指示か VQR で伝える</li></ul></li></ul></div><div class="card blue"><h3>AI と運用</h3><ul><li><b>カスタム指示を用途で分ける</b><ul><li>SQL 生成用と質問分類用を混ぜない</li></ul></li><li><b>VQR と評価セット</b><ul><li>よく聞かれる質問に VQR、10問程度で SV の値と照合</li></ul></li><li><b>変更は CREATE OR ALTER</b><ul><li>マテリアライゼーションがあれば MAX_STALENESS を DDL に書く</li></ul></li></ul></div></div>
+<section class="slide" id="apx-mat-effect">
+  <p class="sqlref">SQL: <code>sql/90_appendix_sv_materialization.sql</code>　効果を測る・SV の定義を変更するとき</p>
+  <h2>A-2. マテリアライゼーション：効果と、定義を変えるときの注意</h2>
+  <p class="lead">スキャン量は約 1/2,200。一方で SV の作り直し方によっては、マテリアライゼーションが消えます</p>
+  <div class="grid"><div class="card good"><h3>効果</h3><ul><li><b>スキャン量</b><ul><li><span class="kpi"><s>41,848,320 B</s> → <b>18,944 B</b></span></li></ul></li><li><b>実行計画</b><ul><li>TableScan MAT_MONTH_CATEGORY_FORMAT</li></ul></li><li><b>状態</b><ul><li>ACTIVE、FULL リフレッシュ約3秒。所要時間はばらつくためスキャン量で評価</li></ul></li></ul></div><div class="card bad"><h3>DDL 変更時の注意</h3><ul><li><b>CREATE OR REPLACE</b><ul><li>マテリアライゼーションがすべて消える</li></ul></li><li><b>CREATE OR ALTER で MAX_STALENESS なし</b><ul><li>エラー。ただし部分的に反映されることがある</li></ul></li><li><b>使用中のメトリクスの式を変える</b><ul><li>すぐ使われなくなり、次のリフレッシュで SUSPENDED</li></ul></li></ul></div></div><p class="note">作成後に SV を変えるときは CREATE OR ALTER の末尾に MAX_STALENESS を書く。03・04 の DDL を再実行するときは MAX_STALENESS 行のコメントを外す</p>
   <span class="pg">38</span>
 </section>
 

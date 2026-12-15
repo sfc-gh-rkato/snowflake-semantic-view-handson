@@ -183,7 +183,7 @@ CREATE OR ALTER SEMANTIC VIEW LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
 
   AI_SQL_GENERATION '金額はすべて米ドル（USD）で、円には換算しない。年度は日本式の4月始まり（fiscal_year）を使う。データは2025年1月1日〜12月31日のみで、「今年度」は2025年度（2025年4月〜12月分のみ存在）を指す。「年末商戦」は fiscal_quarter = 3Q（10〜12月）を指す。返品は指定がなければ含めた純額で集計する。金額は小数点以下2桁に丸める。'
   AI_QUESTION_CATEGORIZATION 'このデータは小売店から州への発注記録であり、消費者の年齢・性別、来店客数、小売店の利益は含まれない。これらを尋ねる質問には、データに含まれないため回答できないと伝える。「売上」は販売金額（USD）と解釈する。'
-  -- ※ Step 4 でマテリアライゼーションを作った後にこの DDL を再実行するときは、次の行のコメントを外す
+  -- ※ 付録 E（90_appendix_sv_materialization.sql）でマテリアライゼーションを作った後にこの DDL を再実行するときは、次の行のコメントを外す
   --   （外さないと「MAX_STALENESS を外す変更」とみなされてエラーになる）
   -- MAX_STALENESS = '1 hour'
 ;

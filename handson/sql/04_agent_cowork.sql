@@ -1,17 +1,17 @@
 -- =============================================================================
--- 05_agent_cowork.sql  Step 5: Cortex Agent を作り、CoWork から SV を使う
+-- 04_agent_cowork.sql  Step 4: Cortex Agent を作り、CoWork から SV を使う
 --
 -- 流れ
---   5-1. Cortex Analyst ツール（= SV）を持つエージェントを作る
---   5-2. SQL（DATA_AGENT_RUN）で質問し、エージェントが実行した SQL を確かめる
---   5-3. SV のメトリクスにない「配荷率」を聞き、分母が社内の定義と食い違うことを確かめる
---   5-4. SV のカスタム指示に指標の定義を書き足し、検証済みクエリ（VQR）を1件加えて、もう一度聞く
---   5-5. 多対多（販促テーマ）と、データにない質問を聞く
---   5-6. CoWork から同じエージェントに質問する
+--   4-1. Cortex Analyst ツール（= SV）を持つエージェントを作る
+--   4-2. SQL（DATA_AGENT_RUN）で質問し、エージェントが実行した SQL を確かめる
+--   4-3. SV のメトリクスにない「配荷率」を聞き、分母が社内の定義と食い違うことを確かめる
+--   4-4. SV のカスタム指示に指標の定義を書き足し、検証済みクエリ（VQR）を1件加えて、もう一度聞く
+--   4-5. 多対多（販促テーマ）と、データにない質問を聞く
+--   4-6. CoWork から同じエージェントに質問する
 -- 押さえること
 --   ・エージェントは SV の定義（説明・メトリクス・リレーションシップ・カスタム指示）を読み、
 --     論理テーブルに対する SQL を自分で書く。その SQL は物理テーブルの SQL に展開されて実行される
---   ・SEMANTIC_VIEW() 句のクエリは実行できない（SQL_ARBITRARY_BLOCKED）。マテリアライゼーションも使われない
+--   ・SEMANTIC_VIEW() 句のクエリは実行できない（SQL_ARBITRARY_BLOCKED）
 --   ・SV のメトリクスにない指標は、エージェントが式を自分で決める → カスタム指示と VQR で定義を伝える
 --   ・多対多のリレーションシップは many_to_one として渡る。重複除去はエージェントの SQL 次第
 --   ・PRIVATE のファクトも SV の定義としてエージェントに渡る（PRIVATE はセキュリティ機能ではない）
@@ -22,7 +22,7 @@
 USE SCHEMA LIQUOR_HANDSON.SEMANTIC;
 
 -- -----------------------------------------------------------------------------
--- 5-1. エージェントを作る
+-- 4-1. エージェントを作る
 --   ・orchestration: auto … モデルは Snowflake に任せる（モデルが変わっても動き続ける）
 --   ・tool の description … どんな質問にこのツールを使うかを書く（ツール選択の手がかり）
 --   ・tool_resources のキーは tool の name と完全に一致させる
@@ -73,7 +73,7 @@ CREATE OR REPLACE AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT
 DESCRIBE AGENT LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT;
 
 -- -----------------------------------------------------------------------------
--- 5-2. SQL から質問する（DATA_AGENT_RUN）
+-- 4-2. SQL から質問する（DATA_AGENT_RUN）
 --   応答の content 配列に、ツールの呼び出し（tool_use）と回答（text）が順に入る
 --   ・Liquor_Sales_Analyst … SV の定義を読み込む
 --   ・system_execute_sql  … エージェントが書いた SQL（論理テーブル名 __sales など）を実行する
@@ -95,7 +95,7 @@ WHERE c.value:type::STRING IN ('tool_use', 'text')
 ORDER BY step;
 
 -- -----------------------------------------------------------------------------
--- 5-3. 定義の食い違いを確かめる: 「配荷率」
+-- 4-3. 定義の食い違いを確かめる: 「配荷率」
 --   社内の定義: 配荷率 = 条件に合う発注のあった店舗数 ÷ 年間の全 2,243 店（分母は絞り込まない）
 --   通常のメトリクスは WHERE で絞った後のデータで計算されるため、この分母をそのままは定義できない。
 --   そのため配荷率は SV のメトリクスに入れていない → エージェントは分母を自分で決めてしまうことがある
@@ -139,12 +139,12 @@ WHERE c.value:type::STRING IN ('tool_use', 'text')
 ORDER BY step;
 
 -- -----------------------------------------------------------------------------
--- 5-4. SV を直す: カスタム指示に指標の定義を書き足し、検証済みクエリ（VQR）を1件加える
+-- 4-4. SV を直す: カスタム指示に指標の定義を書き足し、検証済みクエリ（VQR）を1件加える
 --   ・AI_SQL_GENERATION … SV のメトリクスで表せない指標（配荷率・シェア・品揃え数）の意味を文章で伝える
 --   ・AI_VERIFIED_QUERIES … 「メーカー別の配荷率は？」の正解 SQL。似た質問の SQL がこれに寄る
 --     VQR の SQL は論理テーブル名（sales, vendors）と論理列名で書く
---   変更は CREATE OR ALTER で行う（★Step 5 の行が変更点。句の順序は
---   AI_SQL_GENERATION → AI_QUESTION_CATEGORIZATION → AI_VERIFIED_QUERIES → MAX_STALENESS）
+--   変更は CREATE OR ALTER で行う（★Step 4 の行が変更点。句の順序は
+--   AI_SQL_GENERATION → AI_QUESTION_CATEGORIZATION → AI_VERIFIED_QUERIES）
 -- -----------------------------------------------------------------------------
 CREATE OR ALTER SEMANTIC VIEW LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
 
@@ -303,10 +303,10 @@ CREATE OR ALTER SEMANTIC VIEW LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
 
   COMMENT = 'アイオワ州の酒類発注データ（2025年）のスタースキーマ。カテゴリ・メーカー・店舗業態別の販売金額、本数、配荷店舗数を分析する'
 
-  -- ★Step 5: SV のメトリクスで表せない指標（配荷率・シェア・品揃え数）と、テーマの二重計上の注意を文章で書く
+  -- ★Step 4: SV のメトリクスで表せない指標（配荷率・シェア・品揃え数）と、テーマの二重計上の注意を文章で書く
   AI_SQL_GENERATION '金額はすべて米ドル（USD）で、円には換算しない。年度は日本式の4月始まり（fiscal_year）を使う。データは2025年1月1日〜12月31日のみで、「今年度」は2025年度（2025年4月〜12月分のみ存在）を指す。「年末商戦」は fiscal_quarter = 3Q（10〜12月）を指す。返品は指定がなければ含めた純額で集計する。金額は小数点以下2桁に丸める。指標の定義: 「配荷率」= 条件に合う発注のあった店舗数 ÷ 年間で発注実績のある全店舗数。分母は期間・カテゴリ・業態などで絞り込まない sales 全体の COUNT(DISTINCT store_no) とする。「シェア」= 同じ絞り込み条件の中での販売金額の構成比。「品揃え数」= 店舗ごとに COUNT(DISTINCT item_no) を数えてから、その平均をとる。販促テーマ（themes / product_themes）で集計するときは、1つの商品が複数テーマに属するため、テーマグループ単位や全体の合計では同じ明細を二重に数えない。'
   AI_QUESTION_CATEGORIZATION 'このデータは小売店から州への発注記録であり、消費者の年齢・性別、来店客数、小売店の利益は含まれない。これらを尋ねる質問には、データに含まれないため回答できないと伝える。「売上」は販売金額（USD）と解釈する。'
-  -- ★Step 5: 検証済みクエリ（VQR）… よく聞かれる質問と、その正解の SQL の組
+  -- ★Step 4: 検証済みクエリ（VQR）… よく聞かれる質問と、その正解の SQL の組
   AI_VERIFIED_QUERIES (
     vendor_distribution_rate AS (
       QUESTION 'メーカー別の配荷率は？'
@@ -321,14 +321,12 @@ CREATE OR ALTER SEMANTIC VIEW LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
             ORDER BY distribution_rate DESC NULLS LAST'
     )
   )
-  -- ★Step 4 以降: マテリアライゼーションがあるので MAX_STALENESS を必ず書く（書かないとエラー）
-  MAX_STALENESS = '1 hour'
+  -- ※ 付録 E（90_appendix_sv_materialization.sql）でマテリアライゼーションを作った後にこの DDL を再実行するときは、
+  --   次の行のコメントを外す（外さないと「MAX_STALENESS を外す変更」とみなされてエラーになる）
+  -- MAX_STALENESS = '1 hour'
 ;
 
--- マテリアライゼーションが残っていることを確認する
-SHOW MATERIALIZATIONS IN SEMANTIC VIEW LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES;
-
--- もう一度エージェントに聞く（期待値: ディアジオ・アメリカズ 0.9037 = 2,027 ÷ 2,243。5-3 の正解と一致）
+-- もう一度エージェントに聞く（期待値: ディアジオ・アメリカズ 0.9037 = 2,027 ÷ 2,243。4-3 の正解と一致）
 WITH r AS (
   SELECT TRY_PARSE_JSON(SNOWFLAKE.CORTEX.DATA_AGENT_RUN(
     'LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT',
@@ -345,7 +343,7 @@ WHERE c.value:type::STRING IN ('tool_use', 'text')
 ORDER BY step;
 
 -- -----------------------------------------------------------------------------
--- 5-5. 多対多と、データにない質問
+-- 4-5. 多対多と、データにない質問
 --   (a) 販促テーマのグループ合計で二重計上していないか
 --       期待値: 飲用シーン 384,296,355.34 / 売場企画 171,062,475.29（素の JOIN だと 6.19億 / 1.88億）
 -- -----------------------------------------------------------------------------
@@ -381,10 +379,10 @@ WHERE c.value:type::STRING IN ('tool_use', 'text')
 ORDER BY step;
 
 -- -----------------------------------------------------------------------------
--- 5-6. CoWork から質問する（Snowsight の画面操作）
+-- 4-6. CoWork から質問する（Snowsight の画面操作）
 --   1. Snowsight で AI & ML » Agents を開き、「酒類販売アナリスト（ハンズオン）」を選ぶ
 --   2. 「Preview in Snowflake CoWork」を選ぶ（CoWork が別タブで開く）
---   3. サンプル質問か、5-2〜5-5 と同じ質問をする
+--   3. サンプル質問か、4-2〜4-5 と同じ質問をする
 --   4. 回答の詳細（ツールの実行内容）を開き、実行された SQL を確かめる（画面の表記は変わることがある）
 --   ※ 講師の検証環境のように CoWork オブジェクト（SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT）がある環境では、
 --     オブジェクトに追加していないエージェントは一覧には出ないが、上の直接リンクからは使える。
