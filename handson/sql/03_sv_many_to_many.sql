@@ -199,6 +199,45 @@ JOIN LIQUOR_HANDSON.MART.DIM_THEME t            ON b.THEME_CODE = t.THEME_CODE
 GROUP BY t.THEME_GROUP_JA
 ORDER BY theme_group;
 
+-- 明細レベルの確認: 同じ明細（SALES_LINE_ID）が同じテーマグループに複数回現れていないか
+--   dup_theme_count が 2 以上の明細が、素の JOIN で二重計上される明細
+SELECT
+  f.SALES_LINE_ID,
+  f.ITEM_NO,
+  p.ITEM_NAME_JA                             AS item_name,
+  t.THEME_GROUP_JA                           AS theme_group,
+  COUNT(*)                                   AS dup_theme_count,
+  LISTAGG(t.THEME_NAME_JA, ' / ') WITHIN GROUP (ORDER BY t.THEME_NAME_JA) AS themes,
+  MAX(f.SALES_AMOUNT_USD)                    AS sales_amount,
+  SUM(f.SALES_AMOUNT_USD)                    AS counted_amount
+FROM LIQUOR_HANDSON.MART.FACT_SALES f
+JOIN LIQUOR_HANDSON.MART.BRIDGE_PRODUCT_THEME b ON f.ITEM_NO    = b.ITEM_NO
+JOIN LIQUOR_HANDSON.MART.DIM_THEME t            ON b.THEME_CODE = t.THEME_CODE
+JOIN LIQUOR_HANDSON.MART.DIM_PRODUCT p          ON f.ITEM_NO    = p.ITEM_NO
+GROUP BY f.SALES_LINE_ID, f.ITEM_NO, p.ITEM_NAME_JA, t.THEME_GROUP_JA
+HAVING COUNT(*) > 1
+ORDER BY dup_theme_count DESC, f.SALES_LINE_ID
+LIMIT 20;
+
+-- グループ別の重複サマリ: 重複している明細数と、二重計上で膨らんだ金額
+SELECT
+  theme_group,
+  COUNT(*)                                   AS total_lines,
+  COUNT_IF(dup_theme_count > 1)              AS duplicated_lines,
+  SUM(counted_amount) - SUM(sales_amount)    AS overcounted_amount
+FROM (
+  SELECT f.SALES_LINE_ID, t.THEME_GROUP_JA AS theme_group,
+         COUNT(*) AS dup_theme_count,
+         MAX(f.SALES_AMOUNT_USD) AS sales_amount,
+         SUM(f.SALES_AMOUNT_USD) AS counted_amount
+  FROM LIQUOR_HANDSON.MART.FACT_SALES f
+  JOIN LIQUOR_HANDSON.MART.BRIDGE_PRODUCT_THEME b ON f.ITEM_NO    = b.ITEM_NO
+  JOIN LIQUOR_HANDSON.MART.DIM_THEME t            ON b.THEME_CODE = t.THEME_CODE
+  GROUP BY f.SALES_LINE_ID, t.THEME_GROUP_JA
+)
+GROUP BY theme_group
+ORDER BY theme_group;
+
 -- =============================================================================
 -- 確認 2: SV に聞くと、明細の重複が自動で除去される
 --   期待値: 売場企画 171,062,475.29 / 飲用シーン 384,296,355.34
@@ -231,12 +270,35 @@ SELECT * FROM SEMANTIC_VIEW(
 )
 ORDER BY theme_group, total_sales DESC;
 
+
+-- テーマ別の合計を足した値と全体の合計を並べる（足し合わせると全体の約1.9倍になる）
+--   期待値: sum_of_themes 823,870,127.51 / overall_total 424,814,286.01 / ratio 1.94
+WITH by_theme AS (
+  SELECT theme_name, total_sales FROM SEMANTIC_VIEW(
+    LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
+    DIMENSIONS themes.theme_name
+    METRICS sales.total_sales
+  )
+), overall AS (
+  SELECT total_sales FROM SEMANTIC_VIEW(
+    LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
+    METRICS sales.total_sales
+  )
+)
+SELECT
+  SUM(b.total_sales)                                    AS sum_of_themes,
+  MAX(o.total_sales)                                    AS overall_total,
+  SUM(b.total_sales) - MAX(o.total_sales)               AS diff,
+  ROUND(SUM(b.total_sales) / MAX(o.total_sales), 2)     AS ratio
+FROM by_theme b CROSS JOIN overall o;
+
 -- 全体の合計は、テーマのディメンションを入れずに聞く（期待値: 424,814,286.01）
 --   テーマが付いていない商品（433 SKU、16,698,036.76 USD）は theme_group が NULL の行になる
 SELECT * FROM SEMANTIC_VIEW(
   LIQUOR_HANDSON.SEMANTIC.SV_LIQUOR_SALES
   METRICS sales.total_sales
 );
+
 
 -- =============================================================================
 -- 確認 4: 多対多と多対1の組み合わせ・フィルタ
