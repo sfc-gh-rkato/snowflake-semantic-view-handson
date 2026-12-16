@@ -1,0 +1,50 @@
+# Cortex Agent Evaluation 設定ファイル（LIQUOR_SALES_AGENT 用）
+# ステージ @LIQUOR_HANDSON.SEMANTIC.EVAL_CONFIG_STAGE へアップロードして EXECUTE_AI_EVALUATION で使用します。
+# ※ dataset: ブロックは含めず、事前に SYSTEM$CREATE_EVALUATION_DATASET で登録済みのデータセットを参照します
+#   （dataset: を書くと2回目以降の実行で「dataset already exists」エラーになるため）
+
+evaluation:
+  agent_params:
+    agent_name: LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_AGENT
+    agent_type: CORTEX AGENT
+    agent_version: DEFAULT
+  run_params:
+    label: "SQL集計精度ベンチマーク（8問）"
+    description: "SVの定義・カスタム指示・VQR変更前後で、SQL集計の正確さとガードレールを定量評価する"
+  source_metadata:
+    type: dataset
+    dataset_name: LIQUOR_HANDSON.SEMANTIC.LIQUOR_SALES_BENCHMARK_DS_V1
+
+metrics:
+  # GPA 4大システムメトリクス（ジャッジモデルとルーブリックを固定するため v3_0 をピン留め）
+  - name: answer_correctness
+    version: v3_0
+  - name: logical_consistency
+    version: v3_0
+  - name: tool_selection_accuracy
+    version: v3_0
+  - name: tool_execution_accuracy
+    version: v3_0
+
+  # カスタムメトリクス: 生成SQLと集計ルール（分母固定・加重平均・多対多重複除去など）の順守度（1〜10点）
+  - name: sql_definition_adherence
+    model: claude-sonnet-4-6
+    score_ranges:
+      min_score: [1, 4]
+      median_score: [4, 7]
+      max_score: [7, 10]
+    prompt: |
+      You are an expert SQL & Semantic Layer auditor evaluating whether a Cortex Agent generated and executed SQL that strictly follows business aggregation rules.
+      Inspect the user question, the agent tool calls and generated SQL, the agent final answer, and the expected sql_rule in ground truth.
+
+      User question: {{input}}
+      Tool calls & SQL trace: {{tool_info}}
+      Agent final answer: {{output}}
+      Expected ground truth (including sql_rule): {{ground_truth}}
+
+      Score from 1 to 10 (integer):
+      - 1-3: Wrong aggregation logic (e.g., wrong denominator for distribution rate, naive AVG instead of weighted average, double counting on many-to-many join, or hallucinating SQL for out-of-scope questions).
+      - 4-7: Partially correct SQL or minor filter/grouping discrepancy, or answered correctly without clearly adhering to the business definition.
+      - 8-10: Strictly follows sql_rule (exact denominator, proper DISTINCT deduplication on many-to-many, proper two-stage aggregation, proper fiscal quarter / filter, or clean refusal without SQL for out-of-scope questions).
+
+      Return a single integer score between 1 and 10 and explain which SQL rule passed or failed.
